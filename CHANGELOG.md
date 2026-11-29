@@ -1,10 +1,12 @@
 # Changelog
 
-Toutes les évolutions notables du projet sont listées ici. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
+Toutes les évolutions notables du projet sont listées ici. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-À partir de #8, ce fichier est généré par release-please à partir des messages de commit.
+Ce fichier est généré par [release-please](https://github.com/googleapis/release-please) à partir des messages de commit : ne le modifiez pas à la main. Les changements pas encore publiés sont dans la PR de release ouverte sur `main`. Les sections Ajouté, Corrigé, Performances et Annulé reprennent les commits `feat`, `fix`, `perf` et `revert` ; les autres types n'y apparaissent pas.
 
-## [Non publié]
+## [0.0.0] - Fondations (M0, avant release-please)
+
+Point de départ de la version 0.1.0. Ces entrées ont été écrites à la main.
 
 ### Ajouté
 

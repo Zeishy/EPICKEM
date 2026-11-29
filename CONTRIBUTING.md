@@ -39,7 +39,7 @@ docs/13-site ──────────┘   (intégration)  (livraisons)
 
 Les deux branches sont protégées : pas de push direct, pas de force push, pas de suppression, check CI « Vérifications » obligatoire et discussions de relecture résolues. Une nouvelle modification annule les approbations déjà données.
 
-- **Vers `main`, seulement depuis `dev`.** Le check « Source de la PR » échoue pour toute autre branche, et la fusion est bloquée. Si une PR cible `main` par erreur, changer sa branche cible pour `dev` (bouton _Edit_ à côté du titre).
+- **Vers `main`, seulement depuis `dev`** (et la PR de release de release-please, voir [Publier une version](#publier-une-version)). Le check « Source de la PR » échoue pour toute autre branche, et la fusion est bloquée. Si une PR cible `main` par erreur, changer sa branche cible pour `dev` (bouton _Edit_ à côté du titre).
 - **`dev` vers `main` en commit de fusion, pas en squash.** Un squash réécrirait l'historique de `main` et ferait diverger les deux branches : chaque livraison suivante afficherait des conflits.
 - **Les issues se ferment à la fusion dans `dev`**, la branche par défaut, grâce au `Closes #<numéro>` de la PR.
 
@@ -82,7 +82,7 @@ Le scope est facultatif et reprend la zone touchée : `engine`, `api`, `web`, `m
 
 Un changement incompatible se signale par `!` après le scope (`feat(api)!: …`) et une ligne `BREAKING CHANGE:` dans le corps du commit.
 
-Les versions et le [CHANGELOG](CHANGELOG.md) sont générés à partir de ces messages : un message bien formé compte.
+Les versions et le [CHANGELOG](CHANGELOG.md) sont générés à partir de ces messages : un message bien formé compte. Seuls `feat`, `fix`, `perf` et `revert` apparaissent dans le CHANGELOG ; ne l'éditez pas dans vos PR.
 
 ## Vérifications automatiques
 
@@ -111,6 +111,23 @@ Si ESLint signale une erreur qu'il ne sait pas corriger, le commit est annulé :
 2. Vérifier que la CI est verte, dont « Source de la PR ».
 3. La faire approuver par un membre autre que l'auteur.
 4. Fusionner avec **Create a merge commit** (seule méthode autorisée sur `main`).
+
+### Publier une version
+
+Les versions sont gérées par [release-please](https://github.com/googleapis/release-please) ([`release.yml`](.github/workflows/release.yml)). Personne ne modifie `CHANGELOG.md` ni les numéros de version à la main.
+
+1. **Après chaque livraison** sur `main`, release-please ouvre ou met à jour la PR `chore(main): release epickem X.Y.Z`. Elle contient la nouvelle version et les entrées du CHANGELOG, calculées depuis les commits : `feat` fait monter la version mineure, `fix` la version de correctif. Tant qu'on est en `0.x`, un changement incompatible (`!`) fait monter la version mineure et non la majeure.
+2. **Pour publier**, relire cette PR puis la fusionner en commit de fusion, comme une livraison. release-please pose alors le tag `vX.Y.Z` et publie la release GitHub.
+3. **Reporter la version dans `dev`** : ouvrir une PR de `main` vers `dev` (`chore: reporter la version X.Y.Z dans dev`), fusionnée en squash. Sans elle, le CHANGELOG de `dev` reste en retard. Les mêmes lignes ayant changé des deux côtés, la livraison suivante ne fait pas de conflit.
+
+Le tag `v0.1.0` est posé de cette façon à la fin de M1.
+
+**Jeton `RELEASE_PLEASE_TOKEN`** : une PR ouverte avec le jeton par défaut des workflows ne déclenche pas la CI, et les checks obligatoires de `main` bloqueraient la PR de release. Le workflow utilise donc un jeton personnel, à créer une seule fois :
+
+1. Dans GitHub, _Settings_ → _Developer settings_ → _Fine-grained tokens_ → _Generate new token_, limité au dépôt `Zeishy/EPICKEM`, avec les permissions _Contents_, _Pull requests_ et _Issues_ en lecture et écriture (_Issues_ sert aux labels `autorelease`).
+2. Dans le dépôt, _Settings_ → _Secrets and variables_ → _Actions_ → _New repository secret_, nommé `RELEASE_PLEASE_TOKEN`.
+
+La PR de release est alors ouverte au nom du propriétaire du jeton : un autre membre l'approuve. À l'expiration du jeton, le workflow échoue avec un message explicite ; il suffit d'en générer un nouveau et de remplacer le secret.
 
 ## Définition de « terminé »
 
