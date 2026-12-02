@@ -36,7 +36,7 @@ flowchart LR
 
 ### Ce que contient l'arbre
 
-Chaque match correspond à une ligne `Match` du [modèle de données](../technical/data-model-v1.md).
+Chaque match correspond à une ligne `Match` du [modèle de données](modele-de-donnees-v1.md).
 
 | Champ du moteur | Rôle                                                                                | Dans le modèle                                       |
 | --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
