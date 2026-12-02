@@ -18,7 +18,7 @@ Elles priment sur tout le reste :
 2. **Créer une branche** depuis `dev` à jour.
 3. **Développer** avec des commits au format Conventional Commits.
 4. **Ouvrir une pull request vers `dev`** : l'issue passe en _In review_.
-5. **Faire relire** par les deux autres membres de l'équipe, corriger, puis fusionner en squash. L'issue passe en _Done_.
+5. **Faire relire** par un autre membre de l'équipe, corriger, puis fusionner en squash. L'issue passe en _Done_.
 
 `main` ne reçoit que des livraisons : une pull request de `dev` vers `main`, ouverte quand `dev` est stable (fin de milestone, démo, release).
 
@@ -34,8 +34,8 @@ docs/13-site ──────────┘   (intégration)  (livraisons)
 
 | Branche | Rôle                                                     | Reçoit                             | Relecture                    | Fusion           |
 | ------- | -------------------------------------------------------- | ---------------------------------- | ---------------------------- | ---------------- |
-| `dev`   | Branche par défaut, où le travail de chacun est intégré  | Les PR des branches de travail     | Les **deux** autres membres  | Squash           |
-| `main`  | Version livrée : déployée, taguée, montrée en soutenance | **Uniquement** une PR depuis `dev` | Un membre autre que l'auteur | Commit de fusion |
+| `dev`   | Branche par défaut, où le travail de chacun est intégré  | Les PR des branches de travail     | Un membre autre que l'auteur | Squash           |
+| `main`  | Version livrée : déployée, taguée, montrée en soutenance | **Uniquement** une PR depuis `dev` | Les **deux** autres membres  | Commit de fusion |
 
 Les deux branches sont protégées : pas de push direct, pas de force push, pas de suppression, check CI « Vérifications » obligatoire et discussions de relecture résolues. Une nouvelle modification annule les approbations déjà données.
 
@@ -102,14 +102,14 @@ Si ESLint signale une erreur qu'il ne sait pas corriger, le commit est annulé :
 - **Description** : remplir le modèle, avec `Closes #<numéro>` pour fermer l'issue automatiquement.
 - **Taille** : une PR par issue. Si une issue dépasse quelques jours de travail, la découper.
 - **Cible** : `dev`, qui est la branche par défaut.
-- **Relecture** : toute l'équipe est sollicitée automatiquement ([CODEOWNERS](.github/CODEOWNERS)). Une PR vers `dev` doit être approuvée par les deux autres membres : chacun voit donc passer tout le code, ce qui prépare la soutenance.
+- **Relecture** : toute l'équipe est sollicitée automatiquement ([CODEOWNERS](.github/CODEOWNERS)). Une PR vers `dev` doit être approuvée par un membre autre que l'auteur, pour que le travail avance sans attendre. Une livraison vers `main` doit l'être par les deux autres membres : chacun valide ainsi tout ce qui part en version.
 - **Fusion** : en squash, par l'auteur, une fois la PR approuvée et la CI verte.
 
 ### Livrer `dev` dans `main`
 
 1. Ouvrir une PR de `dev` vers `main`, avec un titre comme `chore: livraison de la milestone M1`.
 2. Vérifier que la CI est verte, dont « Source de la PR ».
-3. La faire approuver par un membre autre que l'auteur.
+3. La faire approuver par les deux autres membres.
 4. Fusionner avec **Create a merge commit** (seule méthode autorisée sur `main`).
 
 ## Définition de « terminé »
