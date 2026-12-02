@@ -1,0 +1,35 @@
+/*
+ * Couleurs PROVISOIRES, reprises des tokens du front web (apps/web/src/styles/tokens.css), en
+ * attendant la charte de #11. À l'arrivée de la charte, on remplace les valeurs ici.
+ *
+ * Contrastes du lien sur le fond : thème clair 7,9:1 (#4338ca sur blanc), thème sombre 8,9:1
+ * (#a5b4fc sur #1b1b1d).
+ */
+:root {
+  --ifm-color-primary: #4338ca;
+  --ifm-color-primary-dark: #3c32b6;
+  --ifm-color-primary-darker: #392fac;
+  --ifm-color-primary-darkest: #2f278d;
+  --ifm-color-primary-light: #5046d2;
+  --ifm-color-primary-lighter: #574ed4;
+  --ifm-color-primary-lightest: #6e67da;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgb(0 0 0 / 10%);
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #a5b4fc;
+  --ifm-color-primary-dark: #8b9dfb;
+  --ifm-color-primary-darker: #7d91fb;
+  --ifm-color-primary-darkest: #5570f9;
+  --ifm-color-primary-light: #bfcbfd;
+  --ifm-color-primary-lighter: #cdd6fd;
+  --ifm-color-primary-lightest: #f3f5ff;
+  --docusaurus-highlighted-code-line-bg: rgb(0 0 0 / 30%);
+}
+
+/* Focus toujours visible au clavier, comme sur le front web. */
+:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}

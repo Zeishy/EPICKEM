@@ -1,11 +1,15 @@
 packages:
   - apps/*
   - packages/*
+  # Site de documentation (Docusaurus), #13.
+  - docs
 
 allowBuilds:
   "@prisma/client": true
   "@prisma/engines": true
   prisma: true
+  # Docusaurus : le script de core-js n'affiche qu'un message, inutile de le lancer.
+  core-js: false
 
 # Versions partagées : un paquet les référence avec "catalog:".
 catalog:
