@@ -100,22 +100,22 @@ Si `pnpm build` échoue avec `spawn UNKNOWN`, Smart App Control bloque `turbo.ex
 
 ## Organisation du dépôt
 
-| Dossier               | Contenu                                                    |
-| --------------------- | ---------------------------------------------------------- |
-| `apps/api`            | API REST et temps réel                                     |
-| `apps/web`            | Application web                                            |
-| `apps/mobile`         | Application Android                                        |
-| `apps/simulator`      | Génération de données fictives, démo et tests de charge    |
-| `packages/engine`     | Moteur de tournois : fonctions pures, sans base de données |
-| `packages/shared`     | Types et schémas partagés                                  |
-| `packages/connectors` | Connecteurs externes (start.gg…)                           |
-| `docs`                | Documentation et décisions d'architecture                  |
+| Dossier               | Contenu                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `apps/api`            | API REST et temps réel                                         |
+| `apps/web`            | Application web                                                |
+| `apps/mobile`         | Application Android                                            |
+| `apps/simulator`      | Génération de données fictives, démo et tests de charge        |
+| `packages/engine`     | Moteur de tournois : fonctions pures, sans base de données     |
+| `packages/shared`     | Types et schémas partagés                                      |
+| `packages/connectors` | Connecteurs externes (start.gg…)                               |
+| `docs`                | Site de documentation (Docusaurus) et décisions d'architecture |
 
 Principe central : les résultats des matchs sont la seule source de vérité. L'état des tournois et les points des pronostiqueurs sont recalculés à partir d'eux par le moteur.
 
 ## Documentation
 
-- [`docs/`](docs/) : documentation utilisateur et technique. Le site publié arrive avec #13.
+- [`docs/`](docs/) : documentation utilisateur, technique, connecteurs et accessibilité, publiée sur [zeishy.github.io/EPICKEM](https://zeishy.github.io/EPICKEM/) à chaque livraison sur `main`. Pour la consulter en local : `pnpm --filter @epickem/docs start`.
 - [`docs/adr/`](docs/adr/) : décisions d'architecture (stack, hébergement, recalcul des résultats) et modèle pour en écrire une.
 - [`CHANGELOG.md`](CHANGELOG.md) : historique des versions, généré par release-please.
 

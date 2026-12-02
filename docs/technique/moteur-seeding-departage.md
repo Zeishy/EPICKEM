@@ -9,7 +9,7 @@ Note technique de #27. Elle décrit les deux briques du moteur utilisées par to
 
 - **Fonctions pures, sans exception.** Le moteur ne lit pas la base de données : l'API lui passe la configuration, les participants et les résultats, et reçoit un `Result` (voir l'[ADR-003](../adr/003-resultats-source-de-verite.md)). Une entrée invalide donne une erreur nommée, jamais une exception.
 - **Le hasard est reproductible.** Un tirage dépend d'une graine. On stocke la graine, pas l'ordre obtenu : le même calcul redonne toujours le même résultat, y compris après une correction de résultat.
-- **Le départage est configurable par étape.** L'administrateur choisit les critères et leur ordre. La configuration est rangée dans `Etape.config`, et les valeurs calculées dans `ClassementEtape.details` (voir le [modèle de données](../technical/data-model-v1.md)).
+- **Le départage est configurable par étape.** L'administrateur choisit les critères et leur ordre. La configuration est rangée dans `Etape.config`, et les valeurs calculées dans `ClassementEtape.details` (voir le [modèle de données](modele-de-donnees-v1.md)).
 
 ## Seeding
 

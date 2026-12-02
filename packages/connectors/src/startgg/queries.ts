@@ -1,7 +1,7 @@
 /**
  * Requêtes types de l'API GraphQL start.gg, issues du spike #14.
  * Elles ne demandent que les champs utiles à EPICKEM : les conditions d'utilisation
- * interdisent de demander plus de données que nécessaire. Voir docs/technique/startgg.md.
+ * interdisent de demander plus de données que nécessaire. Voir docs/connecteurs/startgg.md.
  */
 
 export const STARTGG_ENDPOINT = "https://api.start.gg/gql/alpha";
