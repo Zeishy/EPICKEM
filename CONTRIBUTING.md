@@ -127,7 +127,7 @@ Le tag `v0.1.0` est posé de cette façon à la fin de M1.
 1. Dans GitHub, _Settings_ → _Developer settings_ → _Fine-grained tokens_ → _Generate new token_, limité au dépôt `Zeishy/EPICKEM`, avec les permissions _Contents_, _Pull requests_ et _Issues_ en lecture et écriture (_Issues_ sert aux labels `autorelease`).
 2. Dans le dépôt, _Settings_ → _Secrets and variables_ → _Actions_ → _New repository secret_, nommé `RELEASE_PLEASE_TOKEN`.
 
-La PR de release est alors ouverte au nom du propriétaire du jeton : un autre membre l'approuve. À l'expiration du jeton, le workflow échoue avec un message explicite ; il suffit d'en générer un nouveau et de remplacer le secret.
+La PR de release est alors ouverte au nom du propriétaire du jeton : comme toute livraison vers `main`, les deux autres membres l'approuvent. À l'expiration du jeton, le workflow échoue avec un message explicite ; il suffit d'en générer un nouveau et de remplacer le secret.
 
 ## Définition de « terminé »
 
