@@ -1,5 +1,6 @@
 # Toute l'équipe est propriétaire de tout le dépôt : chaque pull request demande
 # automatiquement la relecture des autres membres. L'auteur ne peut pas approuver
-# sa propre PR, l'approbation d'un autre membre suffit.
+# sa propre PR. Vers dev, l'approbation d'un autre membre suffit ; vers main, il faut
+# celle des deux autres (voir CONTRIBUTING.md).
 # Ajouter ici chaque nouveau membre (accès en écriture obligatoire).
 * @Zeishy @AlexandreVaryn @thomasvsl
