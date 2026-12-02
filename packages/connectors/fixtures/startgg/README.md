@@ -22,4 +22,4 @@ Chaque dossier contient les mêmes fichiers :
 | `jeu.json`        | Tous les personnages et toutes les cartes du jeu             |
 | `source.json`     | Lien vers la page start.gg, date de capture et groupe retenu |
 
-Pour les régénérer, voir la [note technique](../../../../docs/technique/startgg.md#script-dexploration). Ne jamais commiter les réponses brutes de `.startgg-cache/`.
+Pour les régénérer, voir la [note technique](../../../../docs/connecteurs/startgg.md#script-dexploration). Ne jamais commiter les réponses brutes de `.startgg-cache/`.
