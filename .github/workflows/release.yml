@@ -1,0 +1,47 @@
+name: Release
+
+# À chaque livraison sur main, release-please lit les commits Conventional Commits depuis la
+# dernière version et tient à jour une PR de release (version + CHANGELOG). Fusionner cette PR
+# pose le tag vX.Y.Z et publie la release GitHub. Voir CONTRIBUTING.md, « Publier une version ».
+on:
+  push:
+    branches: [main]
+
+# Le jeton du workflow ne sert pas : release-please utilise RELEASE_PLEASE_TOKEN (voir plus bas).
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Une PR ouverte avec le GITHUB_TOKEN ne déclenche pas la CI, et ses checks obligatoires
+      # ne passeraient jamais : la PR de release serait bloquée. D'où un jeton personnel.
+      - name: Jeton de release présent
+        env:
+          TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Secret RELEASE_PLEASE_TOKEN absent. Créez-le comme décrit dans CONTRIBUTING.md, « Publier une version »."
+            exit 1
+          fi
+
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Résumé
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          echo "Version publiée : $TAG" >> "$GITHUB_STEP_SUMMARY"

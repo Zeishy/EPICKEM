@@ -19,22 +19,26 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  # Check obligatoire sur main : seule la branche dev peut y être fusionnée.
-  # Les PR vers dev ou une autre branche passent toujours ce contrôle.
+  # Check obligatoire sur main : seules dev et la PR de release de release-please peuvent y
+  # être fusionnées. Les PR vers dev ou une autre branche passent toujours ce contrôle.
   source:
     name: Source de la PR
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Vers main, uniquement depuis dev
+      - name: Vers main, uniquement depuis dev ou la PR de release
         env:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           REPO: ${{ github.repository }}
         run: |
-          if [ "$BASE" = "main" ] && { [ "$HEAD" != "dev" ] || [ "$HEAD_REPO" != "$REPO" ]; }; then
+          case "$HEAD" in
+            dev | release-please--branches--main) ALLOWED=true ;;
+            *) ALLOWED=false ;;
+          esac
+          if [ "$BASE" = "main" ] && { [ "$ALLOWED" != true ] || [ "$HEAD_REPO" != "$REPO" ]; }; then
             echo "::error::Une PR vers main doit venir de la branche dev de ce dépôt (reçu : $HEAD_REPO:$HEAD). Ciblez dev à la place."
             exit 1
           fi
