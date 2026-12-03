@@ -4,5 +4,6 @@ Fonctionnement interne d'EPICKEM, pour les contributeurs.
 
 - [Modèle de données v1](modele-de-donnees-v1.md) : entités, relations et contraintes du schéma Prisma.
 - [Moteur : seeding et départage](moteur-seeding-departage.md) : attribution des seeds et classement d'une étape.
+- [Moteur : FFA](moteur-ffa.md) : lobbies, manches, points de placement et classement cumulé.
 
 Les choix structurants (stack, hébergement, recalcul des résultats) sont expliqués dans les [décisions d'architecture](../adr/README.md).
