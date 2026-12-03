@@ -309,7 +309,7 @@ export function computeSingleEliminationState(
       continue;
     }
 
-    const winner = winnerOf(result, a, b);
+    const winner = eliminationWinner(result, a, b);
     if (!winner.ok) return err({ code: winner.error, matchId: match.id });
     states.set(match.id, {
       id: match.id,
@@ -335,7 +335,11 @@ export function computeSingleEliminationState(
   });
 }
 
-function winnerOf(
+/**
+ * Vainqueur d'un match à élimination entre `a` et `b`, d'après son résultat. Partagé avec la
+ * double élimination.
+ */
+export function eliminationWinner(
   result: EliminationResult,
   a: ParticipantId,
   b: ParticipantId,
