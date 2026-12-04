@@ -1,4 +1,5 @@
 export * from "./bracket.ts";
+export * from "./double-elimination.ts";
 export * from "./ffa.ts";
 export * from "./group-stage.ts";
 export * from "./random.ts";
