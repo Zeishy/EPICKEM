@@ -7,5 +7,6 @@ Fonctionnement interne d'EPICKEM, pour les contributeurs.
 - [Moteur : double élimination](moteur-double-elimination.md) : winner bracket, loser bracket, grande finale et reset.
 - [Moteur : seeding et départage](moteur-seeding-departage.md) : attribution des seeds et classement d'une étape.
 - [Moteur : poules](moteur-poules.md) : répartition en serpentin, calendrier de Berger et classement des poules.
+- [Moteur : ronde suisse](moteur-ronde-suisse.md) : appariement par score sans rematch, exempts et Buchholz.
 
 Les choix structurants (stack, hébergement, recalcul des résultats) sont expliqués dans les [décisions d'architecture](../adr/README.md).
