@@ -12,8 +12,8 @@ async function bootstrap() {
   // Global error handling
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // Global logging interceptor
-  app.useGlobalInterceptors(new LoggingInterceptor(app.get(Logger)));
+  // Global logging interceptor (create logger directly instead of trying to get from DI)
+  app.useGlobalInterceptors(new LoggingInterceptor(logger));
 
   // Swagger / OpenAPI configuration
   const config = new DocumentBuilder()
