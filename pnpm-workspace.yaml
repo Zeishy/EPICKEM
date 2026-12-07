@@ -10,6 +10,8 @@ allowBuilds:
   prisma: true
   # Docusaurus : le script de core-js n'affiche qu'un message, inutile de le lancer.
   core-js: false
+  "@nestjs/core": true
+  "@scarf/scarf": true
 
 # Versions partagées : un paquet les référence avec "catalog:".
 catalog:
