@@ -44,7 +44,7 @@ Le placement des seeds dans un tableau (1 contre 16, 8 contre 9…) ou dans des 
 - **Graine** : un texte ou un nombre. Un nombre est traité comme son texte (`42` et `"42"` donnent le même tirage).
 - **L'algorithme ne doit pas changer.** Des tirages déjà stockés en base seraient redistribués. Les tests figent quelques tirages : s'ils cassent, c'est un changement incompatible, à signaler comme tel.
 
-Les formats qui ont besoin de hasard (par exemple le premier tour d'une ronde suisse, #25) réutilisent ces fonctions.
+Les formats qui ont besoin de hasard réutilisent ces fonctions. Pour une ronde suisse au premier tour tiré au sort, par exemple, il suffit de seeder les participants avec `RANDOM` (voir [Moteur : ronde suisse](moteur-ronde-suisse.md)).
 
 ## Classement et départage
 
@@ -99,7 +99,6 @@ Chaque ligne du classement contient `tiebreaks`, les valeurs des critères éval
 
 ## Limites connues
 
-- **Exempts et Buchholz.** Un exempt n'est pas un match : il n'entre pas dans le Buchholz. La ronde suisse (#25) décidera s'il faut un adversaire virtuel.
+- **Exempts et Buchholz.** Un exempt n'est pas un match : il n'entre pas dans le Buchholz. La ronde suisse (#25) n'ajoute pas d'adversaire virtuel : les points de l'exempt comptent dans le score du participant, et donc dans le Buchholz de ses adversaires.
 - **Matchs à deux uniquement.** Le FFA (#26) aura ses propres critères (meilleure place, nombre de victoires de manche) et étendra `MatchRecord`.
 - **Différence de manches globale.** Elle porte sur toute l'étape. Une variante limitée aux matchs entre ex aequo pourra s'ajouter comme nouveau critère si un format la demande.
-- **Pas encore de tests de propriétés.** fast-check arrivera avec #25, qui le demande.
