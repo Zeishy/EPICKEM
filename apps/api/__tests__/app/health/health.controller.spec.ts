@@ -10,7 +10,7 @@ describe("Health Controller", () => {
   let createApp: () => Promise<INestApplication>;
 
   beforeAll(async () => {
-    const module = (await import("../../../dist/main.js")) as unknown as CreateAppModule;
+    const module = (await import("../../../../dist/main.js")) as unknown as CreateAppModule;
     createApp = module.createApp;
     app = await createApp();
     await app.init();
