@@ -136,7 +136,7 @@ const commands = {
     ensureEnvFile();
 
     step("Installation des dépendances");
-    runOrFail("pnpm install", "pnpm install a échoué.");
+    runOrFail("pnpm install --allow-scripts", "pnpm install a échoué.");
 
     step("Services PostgreSQL et Redis");
     servicesUp();

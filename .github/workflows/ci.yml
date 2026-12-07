@@ -66,7 +66,7 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
 
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --allow-scripts
 
       # Les PR sont fusionnées en squash : c'est leur titre qui devient le message du commit.
       - name: Titre de la pull request
@@ -104,6 +104,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
 
       - name: Installation en une commande
         run: pnpm bootstrap --no-dev
