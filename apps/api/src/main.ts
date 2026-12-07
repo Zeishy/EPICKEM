@@ -1,17 +1,39 @@
-// Point d'entrée provisoire : le socle NestJS (#15) remplacera ce fichier.
-import { createServer } from "node:http";
+import { NestFactory } from "@nestjs/core";
+import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import { Logger } from "@nestjs/common";
+import { AppModule } from "./app.module.js";
+import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
+import { LoggingInterceptor } from "./common/interceptors/logging.interceptor.js";
 
-const port = Number(process.env.PORT ?? 3000);
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  const logger = new Logger("NestFactory");
 
-const server = createServer((req, res) => {
-  if (req.method === "GET" && req.url === "/health") {
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ status: "ok" }));
-    return;
-  }
-  res.writeHead(404).end();
-});
+  // Global error handling
+  app.useGlobalFilters(new AllExceptionsFilter());
 
-server.listen(port, () => {
-  console.log(`API provisoire sur http://localhost:${port}/health`);
+  // Global logging interceptor
+  app.useGlobalInterceptors(new LoggingInterceptor(app.get(Logger)));
+
+  // Swagger / OpenAPI configuration
+  const config = new DocumentBuilder()
+    .setTitle("EPICKEM API")
+    .setDescription("API pour les tournois d'esports avec pronostics")
+    .setVersion("0.0.0")
+    .addServer("http://localhost:3000", "Local development")
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup("docs", app, document);
+
+  const port = Number(process.env.PORT ?? 3000);
+  await app.listen(port, "0.0.0.0");
+  logger.log(`API listening on http://localhost:${port}`);
+  logger.log(`Swagger docs available at http://localhost:${port}/docs`);
+  logger.log(`OpenAPI spec available at http://localhost:${port}/docs-json`);
+}
+
+bootstrap().catch((err) => {
+  console.error("Failed to bootstrap application", err);
+  process.exit(1);
 });
