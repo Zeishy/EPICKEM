@@ -10,5 +10,6 @@
     "emitDecoratorMetadata": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src", "__tests__"]
+  "include": ["src"],
+  "exclude": ["dist", "node_modules", "__tests__", "**/*.spec.ts", "**/*.test.ts"]
 }
