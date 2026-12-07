@@ -1,1 +1,1 @@
-run-scripts=true
+onlyBuiltDependencies=["@nestjs/core", "@scarf/scarf"]
