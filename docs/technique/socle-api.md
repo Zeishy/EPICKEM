@@ -4,16 +4,26 @@
 
 L'API est construite avec :
 
-- **Express.js** : Framework HTTP minimaliste et flexible
+- **NestJS** : Framework full-featured pour des APIs robustes et scalables
 - **Pino** : Logger performant avec output lisible en développement
 - **Zod** : Validation de schémas partagés entre packages
 - **TypeScript** : Typage strict pour la maintenabilité
+- **Prisma** : ORM pour PostgreSQL
 
 ## Architecture
 
+### Structure NestJS
+
+- **Modules** : Encapsulation logique des features (AppModule, HealthModule)
+- **Controllers** : Réception et réponse HTTP
+- **Services** : Logique métier
+- **Filters** : Gestion centralisée des exceptions
+- **Interceptors** : Logging et transformation des requêtes/réponses
+- **Pipes** : Validation des données (Zod)
+
 ### Endpoints actuels
 
-#### `/health` (GET)
+#### `GET /health`
 
 Healthcheck de l'API.
 
@@ -22,44 +32,38 @@ Healthcheck de l'API.
 ```json
 {
   "status": "ok",
-  "timestamp": "2026-12-06T21:24:47.524Z",
+  "timestamp": "2026-12-07T14:21:04.394Z",
   "uptime": 2.807
 }
 ```
 
-#### `/docs` (GET)
+#### `GET /docs`
 
-OpenAPI 3.0 au format JSON. Permet de découvrir tous les endpoints disponibles.
+Swagger UI + OpenAPI 3.0 auto-générée. Découverte complète des endpoints avec schémas.
 
-**Response (200):**
-
-```json
-{
-  "openapi": "3.0.0",
-  "info": { ... },
-  "paths": { ... }
-}
-```
-
-### Gestion des erreurs
+## Gestion des erreurs
 
 Toutes les erreurs suivent le format commun :
 
 ```json
 {
   "statusCode": 404,
-  "timestamp": "2026-12-06T21:24:47.524Z",
+  "timestamp": "2026-12-07T14:21:04.394Z",
   "path": "/route-inexistante",
   "message": "Endpoint non trouvé",
   "error": "NotFound"
 }
 ```
 
-Les erreurs sont loggées via Pino en mode développement.
+**Comportement:**
+
+- **Erreurs 4xx** : Message et type d'erreur spécifiques exposés au client
+- **Erreurs 5xx** : Message générique (`"Une erreur interne s'est produite"`) ; détails complets loggés en Pino côté serveur
+- Pas d'exposition de détails techniques (ORM, noms de colonnes, etc.)
 
 ## Validation avec Zod
 
-Les schémas sont définis dans `packages/shared/src/api.ts` :
+Les schémas sont définis dans `packages/shared/src/api.ts` et partagés par tous les packages :
 
 ```typescript
 export const HealthResponseSchema = z.object({
@@ -71,31 +75,46 @@ export const HealthResponseSchema = z.object({
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 ```
 
-Ces schémas peuvent être réutilisés dans :
+Réutilisable dans :
 
-- L'API pour valider les réponses
-- Le frontend pour typer les appels API
-- Le mobile pour la même raison
+- L'API (validation des réponses via le filter d'exceptions)
+- Le frontend (typage des appels API)
+- Le mobile (typage des appels API)
+
+Un pipe Zod peut valider les payloads d'entrée.
 
 ## Logging
 
-Pino produit des logs JSON en production et des logs lisibles en développement :
+Pino produit des logs JSON en production et des logs lisibles en développement.
 
 **Production (JSON):**
 
 ```json
-{ "level": 20, "time": "2026-12-06T21:24:47.524Z", "msg": "API démarrée sur http://localhost:3000" }
+{
+  "level": 30,
+  "time": "2026-12-07T14:21:04394",
+  "pid": 1234,
+  "hostname": "api",
+  "msg": "API démarrée sur http://localhost:3000"
+}
 ```
 
 **Développement (lisible):**
 
 ```
-[21:24:47.524] INFO: API démarrée sur http://localhost:3000
+[14:21:04] INFO: API démarrée sur http://localhost:3000
 ```
+
+Les erreurs serveur (5xx) sont toujours loggées avec la stack complète en Pino, même si un message générique est renvoyé au client.
+
+## Configuration d'environnement
+
+- `NODE_ENV`: `development` | `production` (défaut: development)
+- `PORT`: Port d'écoute (défaut: 3000)
 
 ## Prochaines étapes
 
-Le socle actuel est minimaliste mais fonctionnel. Les prochaines issues (#17, #18, #20, etc.) ajouteront :
+Le socle actuel implémente la structure NestJS conforme à l'ADR-001. Les prochaines issues ajouteront :
 
 - Authentification (#17)
 - Rôles et permissions (#18)
@@ -115,6 +134,31 @@ pnpm build
 pnpm start
 
 # Tests
+pnpm test
+
+# Lint & typecheck
 pnpm lint
 pnpm typecheck
+
+# Prisma
+pnpm prisma:generate
+pnpm prisma:migrate
+pnpm prisma:deploy
+pnpm db:migrate
 ```
+
+## Tests
+
+Les tests sont lancés avec Vitest + Supertest :
+
+```bash
+pnpm test                # Lancer tous les tests
+pnpm test:cov           # Avec couverture
+```
+
+Les tests valident :
+
+- `/health` retourne un `HealthResponse` conforme au schéma
+- Les erreurs retournent un `ErrorResponse` conforme au schéma
+- Swagger UI est disponible
+- Les timestamps sont en ISO 8601

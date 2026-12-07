@@ -1,57 +1,51 @@
-import 'reflect-metadata';
+import "reflect-metadata";
 
-import { NestFactory } from '@nestjs/core';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ValidationPipe } from '@nestjs/common';
-import pino from 'pino';
-import { AppModule } from './app/app.module.js';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
+import { NestFactory } from "@nestjs/core";
+import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import { AppModule } from "./app/app.module.js";
+import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
+import { LoggingInterceptor } from "./common/interceptors/logging.interceptor.js";
+import { PinoLoggerService } from "./common/services/pino-logger.service.js";
 
-const logger = pino(
-  process.env.NODE_ENV === 'production'
-    ? undefined
-    : { transport: { target: 'pino-pretty' } },
-);
+const logger = PinoLoggerService.getInstance();
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { logger: false });
-
-  // Validation globale
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+export async function createApp() {
+  const app = await NestFactory.create(AppModule);
 
   // Filtre d'exceptions global
-  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalFilters(new AllExceptionsFilter(logger));
 
   // Intercepteur de logging global
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalInterceptors(new LoggingInterceptor(logger));
 
   // Configuration Swagger/OpenAPI
   const config = new DocumentBuilder()
-    .setTitle('EPICKEM API')
-    .setDescription('API de gestion des tournois esport')
-    .setVersion('1.0.0')
-    .addTag('health', 'Health checks')
+    .setTitle("EPICKEM API")
+    .setDescription("API de gestion des tournois esport")
+    .setVersion("1.0.0")
+    .addTag("health", "Health checks")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  SwaggerModule.setup("docs", app, document);
+
+  return app;
+}
+
+export async function bootstrap() {
+  const app = await createApp();
 
   const port = Number(process.env.PORT) || 3000;
-  await app.listen(port, '0.0.0.0');
+  await app.listen(port, "0.0.0.0");
 
   logger.info(`API démarrée sur http://localhost:${port}`);
   logger.info(`OpenAPI disponible sur http://localhost:${port}/docs`);
   logger.info(`Health check: http://localhost:${port}/health`);
 }
 
-bootstrap().catch((err) => {
-  logger.error(err, 'Erreur au démarrage');
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  bootstrap().catch((err) => {
+    logger.error(err, "Erreur au démarrage");
+    process.exit(1);
+  });
+}

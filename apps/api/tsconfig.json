@@ -10,5 +10,5 @@
     "emitDecoratorMetadata": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src"]
+  "include": ["src", "__tests__"]
 }
