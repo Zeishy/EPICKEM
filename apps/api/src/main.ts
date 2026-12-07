@@ -1,95 +1,57 @@
-import express from "express";
-import pino from "pino";
-import type { HealthResponse } from "@epickem/shared";
+import 'reflect-metadata';
 
-const app = express();
-const logger = pino();
+import { NestFactory } from '@nestjs/core';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
+import pino from 'pino';
+import { AppModule } from './app/app.module.js';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
 
-// Middleware
-app.use(express.json());
+const logger = pino(
+  process.env.NODE_ENV === 'production'
+    ? undefined
+    : { transport: { target: 'pino-pretty' } },
+);
 
-// Logging middleware
-app.use((req, res, next) => {
-  logger.info(`${req.method} ${req.path}`);
-  next();
-});
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, { logger: false });
 
-// Health check endpoint
-app.get("/health", (req, res) => {
-  const response: HealthResponse = {
-    status: "ok",
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-  };
-  res.status(200).json(response);
-});
+  // Validation globale
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
-// OpenAPI/Swagger placeholder
-app.get("/docs", (req, res) => {
-  res.status(200).json({
-    openapi: "3.0.0",
-    info: {
-      title: "EPICKEM API",
-      description: "API de gestion des tournois esport",
-      version: "1.0.0",
-    },
-    servers: [{ url: `http://localhost:${process.env.PORT ?? 3000}` }],
-    paths: {
-      "/health": {
-        get: {
-          tags: ["health"],
-          summary: "Vérifier la santé de l'API",
-          responses: {
-            "200": {
-              description: "API en bon état",
-              content: {
-                "application/json": {
-                  schema: {
-                    type: "object",
-                    properties: {
-                      status: { type: "string", enum: ["ok"] },
-                      timestamp: { type: "string", format: "date-time" },
-                      uptime: { type: "number" },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
-});
+  // Filtre d'exceptions global
+  app.useGlobalFilters(new AllExceptionsFilter());
 
-// Error handling pour les routes non trouvées
-app.use((req, res) => {
-  logger.warn(`Endpoint non trouvé: ${req.method} ${req.path}`);
-  res.status(404).json({
-    statusCode: 404,
-    timestamp: new Date().toISOString(),
-    path: req.path,
-    message: "Endpoint non trouvé",
-    error: "NotFound",
-  });
-});
+  // Intercepteur de logging global
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
-// Error handling global
-app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  logger.error(err, `Erreur: ${req.method} ${req.path}`);
-  res.status(500).json({
-    statusCode: 500,
-    timestamp: new Date().toISOString(),
-    path: req.path,
-    message: err.message || "Erreur interne du serveur",
-    error: err.name,
-  });
-});
+  // Configuration Swagger/OpenAPI
+  const config = new DocumentBuilder()
+    .setTitle('EPICKEM API')
+    .setDescription('API de gestion des tournois esport')
+    .setVersion('1.0.0')
+    .addTag('health', 'Health checks')
+    .build();
 
-// Démarrage du serveur
-const port = process.env.PORT ?? 3000;
-app.listen(port, () => {
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('docs', app, document);
+
+  const port = Number(process.env.PORT) || 3000;
+  await app.listen(port, '0.0.0.0');
+
   logger.info(`API démarrée sur http://localhost:${port}`);
+  logger.info(`OpenAPI disponible sur http://localhost:${port}/docs`);
   logger.info(`Health check: http://localhost:${port}/health`);
-  logger.info(`OpenAPI: http://localhost:${port}/docs`);
+}
+
+bootstrap().catch((err) => {
+  logger.error(err, 'Erreur au démarrage');
+  process.exit(1);
 });

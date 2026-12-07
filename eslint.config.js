@@ -14,6 +14,8 @@ export default defineConfig(
     "**/.turbo/",
     "**/.expo/",
     "**/.docusaurus/",
+    "**/jest.config.ts",
+    "**/vitest.config.ts",
   ]),
 
   js.configs.recommended,
