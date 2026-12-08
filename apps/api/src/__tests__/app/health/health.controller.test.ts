@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 import { Test } from "@nestjs/testing";
-import { HealthController } from "@/health/health.controller";
-import { HealthResponseSchema } from "@/common/schemas";
+import { HealthController } from "@/health/health.controller.js";
+import { HealthResponseSchema } from "@/common/schemas/index.js";
 
 describe("HealthController", () => {
   let controller: HealthController;
@@ -11,7 +10,6 @@ describe("HealthController", () => {
       controllers: [HealthController],
     }).compile();
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     controller = module.get(HealthController);
   });
 
