@@ -58,7 +58,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     } else if (exception instanceof Error) {
       this.logger.error(`${exception.message}\n${exception.stack}`, exception.constructor.name);
       message = "Internal server error";
-      errorType = exception.constructor.name;
+      errorType = "InternalServerError";
     } else {
       this.logger.error("Unknown error type caught", "AllExceptionsFilter");
       message = "Internal server error";

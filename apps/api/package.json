@@ -18,6 +18,7 @@
     "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
+    "@epickem/shared": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
