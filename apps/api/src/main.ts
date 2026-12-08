@@ -1,7 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
-import { Logger } from "@nestjs/common";
-import { LoggerErrorInterceptor } from "nestjs-pino";
+import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 
