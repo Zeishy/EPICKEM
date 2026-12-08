@@ -1,6 +1,5 @@
 import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
-import { HealthResponseSchema } from "../common/schemas/index.js";
 
 @Controller("health")
 export class HealthController {
@@ -38,17 +37,10 @@ export class HealthController {
   })
   health() {
     const uptime = process.uptime() * 1000;
-    const response = {
+    return {
       status: "up" as const,
       timestamp: new Date().toISOString(),
       uptime,
     };
-
-    const validated = HealthResponseSchema.safeParse(response);
-    if (!validated.success) {
-      throw new Error("Health response validation failed");
-    }
-
-    return validated.data;
   }
 }

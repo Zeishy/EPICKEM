@@ -14,17 +14,18 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
 
   // Swagger / OpenAPI configuration
+  const port = Number(process.env.PORT ?? 3000);
+  const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
   const config = new DocumentBuilder()
     .setTitle("EPICKEM API")
     .setDescription("API pour les tournois d'esports avec pronostics")
     .setVersion("0.0.0")
-    .addServer("http://localhost:3000", "Local development")
+    .addServer(baseUrl, process.env.NODE_ENV === "production" ? "Production" : "Development")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("docs", app, document);
 
-  const port = Number(process.env.PORT ?? 3000);
   await app.listen(port, "0.0.0.0");
   console.log(`API listening on http://localhost:${port}`);
   console.log(`Swagger docs available at http://localhost:${port}/docs`);
