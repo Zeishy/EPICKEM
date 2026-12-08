@@ -10,12 +10,8 @@ export class ZodValidationPipe implements PipeTransform {
     const result = this.schema.safeParse(value);
 
     if (!result.success) {
-      const errors = (
-        result.error as unknown as {
-          issues: Array<{ path: string[]; message: string; code: string }>;
-        }
-      ).issues.map((issue) => ({
-        path: issue.path.join(".") || "root",
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join(".") || "root",
         message: issue.message,
         code: issue.code,
       }));
