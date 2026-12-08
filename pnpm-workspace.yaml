@@ -10,6 +10,9 @@ allowBuilds:
   prisma: true
   # Docusaurus : le script de core-js n'affiche qu'un message, inutile de le lancer.
   core-js: false
+  # NestJS Swagger (issue #15) : esbuild nécessaire pour tsx, scarf est de la télémétrie.
+  esbuild: true
+  "@scarf/scarf": false
 
 # Versions partagées : un paquet les référence avec "catalog:".
 catalog:
