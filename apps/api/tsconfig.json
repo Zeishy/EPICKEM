@@ -2,7 +2,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "dist",
-    "moduleResolution": "bundler",
     "types": ["node", "vitest/globals"],
     "declaration": false,
     "declarationMap": false,
