@@ -100,5 +100,5 @@ Chaque ligne du classement contient `tiebreaks`, les valeurs des critères éval
 ## Limites connues
 
 - **Exempts et Buchholz.** Un exempt n'est pas un match : il n'entre pas dans le Buchholz. La ronde suisse (#25) n'ajoute pas d'adversaire virtuel : les points de l'exempt comptent dans le score du participant, et donc dans le Buchholz de ses adversaires.
-- **Matchs à deux uniquement.** Le FFA (#26) aura ses propres critères (meilleure place, nombre de victoires de manche) et étendra `MatchRecord`.
+- **Matchs à deux uniquement.** Le FFA (#26) a son propre classement, avec des critères fondés sur les places obtenues (voir [Moteur : FFA](moteur-ffa.md)) : `MatchRecord` reste limité aux matchs à deux.
 - **Différence de manches globale.** Elle porte sur toute l'étape. Une variante limitée aux matchs entre ex aequo pourra s'ajouter comme nouveau critère si un format la demande.
