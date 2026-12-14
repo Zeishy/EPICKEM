@@ -11,7 +11,7 @@ Contrastes vérifiés dans les deux thèmes : au moins 4,5:1 pour le texte et 3:
 
 ## Maquettes
 
-[Prototype des parcours clés (HTML)](./maquettes/parcours-cles.html) (#12) : on passe d'un écran à l'autre depuis le menu de gauche.
+[Prototype des parcours clés (HTML)](./maquettes/parcours-cles.html) : on passe d'un écran à l'autre depuis le menu de gauche.
 
 - **Administrateur** : créer un tournoi, saisir un résultat.
 - **Joueur** : s'inscrire, gérer son équipe et faire son check-in.
