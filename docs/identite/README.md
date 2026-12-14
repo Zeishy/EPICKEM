@@ -9,6 +9,17 @@ EPICKEM Nocturne est le système visuel d'EPICKEM : un fond noir ou blanc, un se
 
 Contrastes vérifiés dans les deux thèmes : au moins 4,5:1 pour le texte et 3:1 pour les contours de contrôle. Juste et faux sont toujours doublés d'une icône et d'un mot.
 
+## Maquettes
+
+[Prototype des parcours clés (HTML)](./maquettes/parcours-cles.html) (#12) : on passe d'un écran à l'autre depuis le menu de gauche.
+
+- **Administrateur** : créer un tournoi, saisir un résultat.
+- **Joueur** : s'inscrire, gérer son équipe et faire son check-in.
+- **Spectateur** : pronostic (mobile, thème sombre), Pick'em (mobile, thème clair), arbre complet au clavier et sa vue alternative en liste par tour.
+- **Dashboard** : écran de LAN, thème sombre.
+
+Les pastilles orange numérotées indiquent l'ordre de tabulation et le comportement au clavier. Ce sont des notes de conception, pas des éléments de l'interface. Les données affichées sont inventées.
+
 ## Design tokens
 
 | Fichier                             | Pour                                         |
