@@ -11,5 +11,5 @@
     "declarationMap": false,
     "sourceMap": false
   },
-  "include": ["docusaurus.config.ts", "sidebars.ts", "vitest.config.ts", "plugins"]
+  "include": ["docusaurus.config.ts", "sidebars.ts", "vitest.config.ts", "plugins", "identite/jetons"]
 }
