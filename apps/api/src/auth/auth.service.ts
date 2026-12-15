@@ -27,6 +27,7 @@ export class AuthService {
   private readonly loginAttempts = new Map<string, { count: number; timestamp: number }>();
   private readonly ATTEMPT_LIMIT = 5;
   private readonly ATTEMPT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+  private readonly CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 
   // Hash factice pour prévention des attaques par timing, généré une fois au démarrage
   private dummyHash: string | null = null;
@@ -36,6 +37,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {
     void this.initializeDummyHash();
+    this.startCleanupInterval();
   }
 
   /**
@@ -52,6 +54,30 @@ export class AuthService {
         error,
       );
       // Ne pas bloquer le démarrage, mais log l'erreur
+    }
+  }
+
+  /**
+   * Démarrer un intervalle de nettoyage pour supprimer les entrées expirées
+   * Cela prévient la croissance infinie de la Map
+   */
+  private startCleanupInterval(): void {
+    setInterval(() => {
+      this.cleanupExpiredAttempts();
+    }, this.CLEANUP_INTERVAL_MS);
+  }
+
+  /**
+   * Nettoyer les tentatives échouées expirées
+   * Supprime les entrées qui ne sont plus dans la fenêtre de limitation
+   */
+  private cleanupExpiredAttempts(): void {
+    const now = Date.now();
+    for (const [email, attempt] of this.loginAttempts.entries()) {
+      const timeSinceFirstAttempt = now - attempt.timestamp;
+      if (timeSinceFirstAttempt > this.ATTEMPT_WINDOW_MS) {
+        this.loginAttempts.delete(email);
+      }
     }
   }
 
