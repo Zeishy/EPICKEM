@@ -4,6 +4,7 @@ import { AuthService } from "../auth.service.js";
 import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../../common/prisma/index.js";
 import { HttpException, HttpStatus } from "@nestjs/common";
+import type { Utilisateur } from "@prisma/client";
 
 describe("AuthModule (NestJS Testing Module Integration)", () => {
   let moduleRef: TestingModule;
@@ -161,12 +162,15 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
       const time1 = Date.now() - start1;
 
       // Case 2: User exists but password is wrong
+      const correctPasswordHash = await authService.hashPassword("CorrectPassword123");
       vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce({
         id: "user-id",
         email: "existing@example.com",
         pseudo: "testuser",
-        motDePasseHash: await authService.hashPassword("CorrectPassword123"),
+        motDePasseHash: correctPasswordHash,
         role: "UTILISATEUR",
+        createdAt: new Date("2026-12-01"),
+        updatedAt: new Date("2026-12-15"),
       });
 
       const start2 = Date.now();
@@ -268,6 +272,17 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
   });
 
   describe("User Login", () => {
+    const createMockUser = (overrides?: Partial<Utilisateur>): Utilisateur => ({
+      id: "user-id",
+      email: "john@example.com",
+      pseudo: "john",
+      role: "UTILISATEUR",
+      motDePasseHash: "hash",
+      createdAt: new Date("2026-12-01"),
+      updatedAt: new Date("2026-12-15"),
+      ...overrides,
+    });
+
     it("should return access token and user on successful login", async () => {
       const mockPrismaService = moduleRef.get(PrismaService);
       const mockJwtService = moduleRef.get(JwtService);
@@ -275,13 +290,9 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
       const password = "TestPassword123";
       const hash = await authService.hashPassword(password);
 
-      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce({
-        id: "user-id",
-        email: "john@example.com",
-        pseudo: "john",
-        motDePasseHash: hash,
-        role: "UTILISATEUR",
-      });
+      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce(
+        createMockUser({ motDePasseHash: hash }),
+      );
 
       vi.spyOn(mockJwtService, "sign").mockReturnValue("mock-token");
 
@@ -303,13 +314,9 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
       const password = "TestPassword123";
       const hash = await authService.hashPassword(password);
 
-      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce({
-        id: "user-id",
-        email: "john@example.com",
-        pseudo: "john",
-        motDePasseHash: hash,
-        role: "UTILISATEUR",
-      });
+      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce(
+        createMockUser({ motDePasseHash: hash }),
+      );
 
       let error: Error | undefined;
       try {
