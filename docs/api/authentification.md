@@ -33,9 +33,7 @@ L'authentification est le système qui permet aux utilisateurs de créer un comp
   "id": "cljq4z5k80000qz088z4z4z4z",
   "pseudo": "JohnDoe",
   "email": "john@example.com",
-  "role": "UTILISATEUR",
-  "createdAt": "2026-12-14T12:30:00.000Z",
-  "updatedAt": "2026-12-14T12:30:00.000Z"
+  "role": "UTILISATEUR"
 }
 ```
 
@@ -74,7 +72,7 @@ L'authentification est le système qui permet aux utilisateurs de créer un comp
 **Erreurs possibles :**
 
 - `401 Unauthorized` : Email ou password incorrect
-- `400 Bad Request` : Trop de tentatives de connexion (rate limiting)
+- `429 Too Many Requests` : Trop de tentatives de connexion (rate limiting)
 
 ### 3. Déconnexion (Logout)
 
@@ -100,7 +98,7 @@ Authorization: Bearer {accessToken}
 
 ### 4. Vérifier l'authentification (Me)
 
-**Endpoint :** `POST /auth/me`
+**Endpoint :** `GET /auth/me`
 
 **En-tête :**
 

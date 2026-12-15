@@ -5,12 +5,24 @@ import { AuthService } from "./auth.service.js";
 import { AuthController } from "./auth.controller.js";
 import { JwtStrategy } from "./strategies/index.js";
 
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error(
+      "JWT_SECRET environment variable is not set. Set it before starting the application.",
+    );
+  }
+  return secret;
+}
+
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || "PLACEHOLDER_FOR_BUILD",
-      signOptions: { expiresIn: "24h" },
+    JwtModule.registerAsync({
+      useFactory: () => ({
+        secret: getJwtSecret(),
+        signOptions: { expiresIn: "24h" },
+      }),
     }),
   ],
   providers: [AuthService, JwtStrategy],

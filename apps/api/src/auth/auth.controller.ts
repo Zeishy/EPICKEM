@@ -22,19 +22,15 @@ import type { Request as ExpressRequest } from "express";
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  /**
-   * Register a new user
-   * POST /auth/register
-   */
   @Post("register")
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
-    summary: "Register a new user",
-    description: "Create a new user account with email, pseudo, and password",
+    summary: "Créer un compte utilisateur",
+    description: "Inscription avec validation de l'email, du pseudo et du mot de passe",
   })
   @ApiResponse({
     status: 201,
-    description: "User registered successfully",
+    description: "Utilisateur créé avec succès",
     schema: {
       example: {
         id: "cljq4z5k80000qz088z4z4z4z",
@@ -46,11 +42,11 @@ export class AuthController {
   })
   @ApiResponse({
     status: 400,
-    description: "Invalid input or password too weak",
+    description: "Données invalides ou mot de passe faible",
   })
   @ApiResponse({
     status: 409,
-    description: "Email or pseudo already in use",
+    description: "Email ou pseudo déjà utilisé",
   })
   async register(
     @Body(new ZodValidationPipe(RegisterSchema))
@@ -63,19 +59,15 @@ export class AuthController {
     return this.authService.register(registerData);
   }
 
-  /**
-   * Login with email and password
-   * POST /auth/login
-   */
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: "Login user",
-    description: "Authenticate with email and password, receive JWT token",
+    summary: "Se connecter",
+    description: "Authentification avec email et mot de passe, reçoit un JWT valide 24h",
   })
   @ApiResponse({
     status: 200,
-    description: "Login successful",
+    description: "Connexion réussie",
     type: LoginResponseDto,
     schema: {
       example: {
@@ -91,11 +83,11 @@ export class AuthController {
   })
   @ApiResponse({
     status: 401,
-    description: "Invalid credentials",
+    description: "Identifiants invalides",
   })
   @ApiResponse({
     status: 429,
-    description: "Too many login attempts",
+    description: "Trop de tentatives de connexion",
   })
   async login(
     @Body(new ZodValidationPipe(LoginSchema))
@@ -107,47 +99,39 @@ export class AuthController {
     return this.authService.login(loginData);
   }
 
-  /**
-   * Logout the current user
-   * POST /auth/logout
-   */
   @Post("logout")
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Logout user",
-    description: "Invalidate the current JWT token (client-side token removal)",
+    summary: "Se déconnecter",
+    description: "Invalider le JWT (suppression du token côté client)",
   })
   @ApiResponse({
     status: 200,
-    description: "Logged out successfully",
+    description: "Déconnexion réussie",
   })
   @ApiResponse({
     status: 401,
-    description: "No valid token provided",
+    description: "Token invalide ou absent",
   })
   logout(): { message: string } {
     return this.authService.logout();
   }
 
-  /**
-   * Get current user (requires authentication)
-   * GET /auth/me
-   */
   @Get("me")
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Get current authenticated user",
-    description: "Retrieve information about the authenticated user",
+    summary: "Récupérer l'utilisateur courant",
+    description: "Obtenir les informations de l'utilisateur authentifié",
   })
   @ApiResponse({
     status: 200,
-    description: "Current user data",
+    description: "Données de l'utilisateur courant",
   })
   @ApiResponse({
     status: 401,
-    description: "No valid token provided",
+    description: "Token invalide ou absent",
   })
   getCurrentUser(@Request() req: ExpressRequest): AuthUser {
     return req.user as AuthUser;

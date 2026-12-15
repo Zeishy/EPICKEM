@@ -1,6 +1,5 @@
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
-import { ValidationPipe } from "@nestjs/common";
 import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
@@ -10,25 +9,12 @@ async function bootstrap() {
     bufferLogs: true,
   });
 
-  // Remplacer le logger NestJS par Pino
   app.useLogger(app.get(Logger));
 
-  // Global error handling
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // Log errors globally with Pino
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
 
-  // Global validation pipe for class-validator
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  // Swagger / OpenAPI configuration
   const port = Number(process.env.PORT ?? 3000);
   const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
   const config = new DocumentBuilder()
