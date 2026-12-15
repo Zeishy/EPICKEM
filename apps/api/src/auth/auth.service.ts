@@ -3,11 +3,13 @@ import {
   ConflictException,
   UnauthorizedException,
   BadRequestException,
+  HttpException,
+  HttpStatus,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../common/prisma/index.js";
 import * as argon2 from "argon2";
-import { RegisterDto, LoginDto } from "./dto/index.js";
+import type { RegisterInput, LoginInput } from "./auth.schemas.js";
 import type { JwtPayload, AuthUser } from "./auth.types.js";
 
 @Injectable()
@@ -45,11 +47,11 @@ export class AuthService {
 
   /**
    * Register a new user
-   * @param registerDto - Registration data
+   * @param registerData - Registration data
    * @returns User data (without password hash)
    */
-  async register(registerDto: RegisterDto): Promise<AuthUser> {
-    const { pseudo, email, password } = registerDto;
+  async register(registerData: RegisterInput): Promise<AuthUser> {
+    const { pseudo, email, password } = registerData;
 
     // Check if user already exists
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
@@ -89,11 +91,11 @@ export class AuthService {
 
   /**
    * Login a user
-   * @param loginDto - Login credentials
+   * @param loginData - Login credentials
    * @returns Access token and user data
    */
-  async login(loginDto: LoginDto): Promise<{ accessToken: string; user: AuthUser }> {
-    const { email, password } = loginDto;
+  async login(loginData: LoginInput): Promise<{ accessToken: string; user: AuthUser }> {
+    const { email, password } = loginData;
     const normalizedEmail = email.toLowerCase();
 
     // Check rate limiting
@@ -161,7 +163,7 @@ export class AuthService {
   /**
    * Check if email is under rate limit
    * @param email - User email
-   * @throws BadRequestException if rate limit exceeded
+   * @throws HttpException with 429 status if rate limit exceeded
    */
   private checkRateLimit(email: string): void {
     const attempt = this.loginAttempts.get(email);
@@ -183,7 +185,10 @@ export class AuthService {
     if (attempt.count >= this.ATTEMPT_LIMIT) {
       const remainingMs = this.ATTEMPT_WINDOW_MS - timeSinceFirstAttempt;
       const remainingSeconds = Math.ceil(remainingMs / 1000);
-      throw new BadRequestException(`Trop de tentatives. Réessayez dans ${remainingSeconds}s`);
+      throw new HttpException(
+        `Trop de tentatives. Réessayez dans ${remainingSeconds}s`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
   }
 

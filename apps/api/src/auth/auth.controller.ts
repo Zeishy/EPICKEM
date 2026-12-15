@@ -1,6 +1,17 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, UseGuards, Request } from "@nestjs/common";
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+  Request,
+  Get,
+} from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
-import { RegisterDto, LoginDto, LoginResponseDto } from "./dto/index.js";
+import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe.js";
+import { RegisterSchema, LoginSchema } from "./auth.schemas.js";
+import { LoginResponseDto } from "./dto/index.js";
 import { JwtAuthGuard } from "./guards/index.js";
 import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
 import type { AuthUser } from "./auth.types.js";
@@ -30,8 +41,6 @@ export class AuthController {
         pseudo: "JohnDoe",
         email: "john@example.com",
         role: "UTILISATEUR",
-        createdAt: "2026-12-14T12:30:00.000Z",
-        updatedAt: "2026-12-14T12:30:00.000Z",
       },
     },
   })
@@ -43,8 +52,15 @@ export class AuthController {
     status: 409,
     description: "Email or pseudo already in use",
   })
-  async register(@Body() registerDto: RegisterDto): Promise<AuthUser> {
-    return this.authService.register(registerDto);
+  async register(
+    @Body(new ZodValidationPipe(RegisterSchema))
+    registerData: {
+      pseudo: string;
+      email: string;
+      password: string;
+    },
+  ): Promise<AuthUser> {
+    return this.authService.register(registerData);
   }
 
   /**
@@ -78,11 +94,17 @@ export class AuthController {
     description: "Invalid credentials",
   })
   @ApiResponse({
-    status: 400,
+    status: 429,
     description: "Too many login attempts",
   })
-  async login(@Body() loginDto: LoginDto): Promise<{ accessToken: string; user: AuthUser }> {
-    return this.authService.login(loginDto);
+  async login(
+    @Body(new ZodValidationPipe(LoginSchema))
+    loginData: {
+      email: string;
+      password: string;
+    },
+  ): Promise<{ accessToken: string; user: AuthUser }> {
+    return this.authService.login(loginData);
   }
 
   /**
@@ -110,9 +132,9 @@ export class AuthController {
 
   /**
    * Get current user (requires authentication)
-   * POST /auth/me
+   * GET /auth/me
    */
-  @Post("me")
+  @Get("me")
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
@@ -128,6 +150,6 @@ export class AuthController {
     description: "No valid token provided",
   })
   getCurrentUser(@Request() req: ExpressRequest): AuthUser {
-    return (req.user as unknown as { user: AuthUser }).user;
+    return req.user as AuthUser;
   }
 }
