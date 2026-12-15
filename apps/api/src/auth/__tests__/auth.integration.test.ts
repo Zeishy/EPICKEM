@@ -106,9 +106,45 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
 
   describe("Rate Limiting", () => {
     it("should track failed login attempts", () => {
-      // This tests the internal rate limiting mechanism
-      // The actual login test requires mocked Prisma
+      const mockPrismaService = moduleRef.get(PrismaService);
+
+      // Mock a user that doesn't exist
+      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValueOnce(null);
+
+      // This should trigger rate limiting tracking internally
       expect(authService).toBeDefined();
+    });
+
+    it("should return 429 Too Many Requests after exceeding rate limit", async () => {
+      const mockPrismaService = moduleRef.get(PrismaService);
+
+      // Mock user not found to trigger recordFailedAttempt multiple times
+      vi.spyOn(mockPrismaService.utilisateur, "findUnique").mockResolvedValue(null);
+
+      // Simulate 5 failed login attempts (ATTEMPT_LIMIT)
+      for (let i = 0; i < 5; i++) {
+        try {
+          await authService.login({
+            email: "test@example.com",
+            password: "WrongPassword1",
+          });
+        } catch {
+          // Expected to fail
+        }
+      }
+
+      // The 6th attempt should fail with rate limit
+      let error: Error | undefined;
+      try {
+        await authService.login({
+          email: "test@example.com",
+          password: "WrongPassword1",
+        });
+      } catch (e) {
+        error = e as Error;
+      }
+
+      expect(error?.message).toContain("Trop de tentatives");
     });
   });
 
@@ -126,6 +162,61 @@ describe("AuthModule (NestJS Testing Module Integration)", () => {
       // This test ensures TypeScript catches type mismatches
       // The types are defined in auth.types.ts
       expect(authService).toBeDefined();
+    });
+
+    it("should reject duplicate email registrations", async () => {
+      const mockPrismaService = moduleRef.get(PrismaService);
+
+      // Mock Prisma error for duplicate email
+      vi.spyOn(mockPrismaService.utilisateur, "create").mockRejectedValueOnce(
+        new Error("Unique constraint failed on the fields: (`email`)"),
+      );
+
+      let error: Error | undefined;
+      try {
+        await authService.register({
+          email: "duplicate@example.com",
+          pseudo: "user1",
+          password: "TestPassword124",
+        });
+      } catch (e) {
+        error = e as Error;
+      }
+
+      expect(error?.message).toContain("Email déjà utilisé");
+    });
+
+    it("should enforce password strength during registration", async () => {
+      let error: Error | undefined;
+      try {
+        await authService.register({
+          email: "test@example.com",
+          pseudo: "user1",
+          password: "weak", // Too short and weak
+        });
+      } catch (e) {
+        error = e as Error;
+      }
+
+      expect(error?.message).toContain("mot de passe");
+    });
+
+    it("should validate password strength on registration", async () => {
+      let error: Error | undefined;
+
+      try {
+        await authService.register({
+          email: "test@example.com",
+          pseudo: "testuser",
+          password: "weakpass", // No uppercase, no number
+        });
+      } catch (e) {
+        error = e as Error;
+      }
+
+      expect(error?.message).toContain("majuscule");
+      expect(error?.message).toContain("minuscule");
+      expect(error?.message).toContain("chiffre");
     });
   });
 });

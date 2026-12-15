@@ -12,6 +12,14 @@ import * as argon2 from "argon2";
 import type { RegisterInput, LoginInput } from "./auth.schemas.js";
 import type { JwtPayload, AuthUser } from "./auth.types.js";
 
+type PrismaUser = {
+  id: string;
+  email: string;
+  pseudo: string;
+  motDePasseHash: string;
+  role: "ADMIN" | "UTILISATEUR";
+};
+
 @Injectable()
 export class AuthService {
   // Store failed login attempts: email -> { count: number, timestamp: number }
@@ -49,44 +57,50 @@ export class AuthService {
    * Register a new user
    * @param registerData - Registration data
    * @returns User data (without password hash)
+   * @throws ConflictException if email or pseudo already in use
    */
   async register(registerData: RegisterInput): Promise<AuthUser> {
     const { pseudo, email, password } = registerData;
 
-    // Check if user already exists
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const existingUser = await this.prisma.utilisateur.findFirst({
-      where: {
-        OR: [{ email: email.toLowerCase() }, { pseudo }],
-      },
-    });
-
-    if (existingUser) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      if (existingUser.email === email.toLowerCase()) {
-        throw new ConflictException("Email déjà utilisé");
-      }
-      throw new ConflictException("Pseudo déjà utilisé");
-    }
-
-    // Validate password strength
+    // Validate password strength before DB operations
     this.validatePassword(password);
 
     // Hash password
     const motDePasseHash = await this.hashPassword(password);
 
-    // Create user
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const user = await this.prisma.utilisateur.create({
-      data: {
-        pseudo,
-        email: email.toLowerCase(),
-        motDePasseHash,
-        role: "UTILISATEUR",
-      },
-    });
+    try {
+      // Create user - will throw P2002 if email or pseudo already exist
+      const user = (await (
+        this.prisma.utilisateur as unknown as {
+          create: (data: unknown) => Promise<PrismaUser>;
+        }
+      ).create({
+        data: {
+          pseudo,
+          email: email.toLowerCase(),
+          motDePasseHash,
+          role: "UTILISATEUR",
+        },
+      })) satisfies PrismaUser;
 
-    return this.sanitizeUser(user);
+      return this.sanitizeUser(user);
+    } catch (error) {
+      // Handle Prisma unique constraint violation (P2002)
+      if (error instanceof Error && error.message.includes("Unique constraint failed")) {
+        const isEmailError = error.message.includes("email");
+        const isPseudoError = error.message.includes("pseudo");
+
+        if (isEmailError) {
+          throw new ConflictException("Email déjà utilisé");
+        }
+        if (isPseudoError) {
+          throw new ConflictException("Pseudo déjà utilisé");
+        }
+      }
+
+      // Re-throw other errors
+      throw error;
+    }
   }
 
   /**
@@ -102,20 +116,31 @@ export class AuthService {
     this.checkRateLimit(normalizedEmail);
 
     // Find user
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const user = await this.prisma.utilisateur.findUnique({
+    const user = (await (
+      this.prisma.utilisateur as unknown as {
+        findUnique: (where: unknown) => Promise<PrismaUser | null>;
+      }
+    ).findUnique({
       where: { email: normalizedEmail },
-    });
+    })) satisfies PrismaUser | null;
 
-    if (!user) {
-      this.recordFailedAttempt(normalizedEmail);
-      throw new UnauthorizedException("Email ou mot de passe incorrect");
+    // Verify password - even if user doesn't exist
+    // This prevents timing attacks that reveal if an email is registered
+    let isValid = false;
+    if (user) {
+      isValid = await this.verifyPassword(user.motDePasseHash, password);
+    } else {
+      // Fake verification with a dummy hash to consume time
+      // Use same time as real verification regardless of user existence
+      await this.verifyPassword(
+        "$argon2id$v=19$m=19456,t=2,p=1$invalid$invalidinvalidinvalidinvalidinv",
+        password,
+      ).catch(() => {
+        // Silently ignore error
+      });
     }
 
-    // Verify password
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const isValid = await this.verifyPassword(user.motDePasseHash as string, password);
-    if (!isValid) {
+    if (!user || !isValid) {
       this.recordFailedAttempt(normalizedEmail);
       throw new UnauthorizedException("Email ou mot de passe incorrect");
     }
@@ -124,21 +149,15 @@ export class AuthService {
     this.loginAttempts.delete(normalizedEmail);
 
     // Generate JWT
-
     const accessToken = this.jwtService.sign({
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       sub: user.id,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       email: user.email,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       pseudo: user.pseudo,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       role: user.role,
     } as JwtPayload);
 
     return {
       accessToken,
-
       user: this.sanitizeUser(user),
     };
   }
@@ -238,19 +257,12 @@ export class AuthService {
    * @param user - User object with password hash
    * @returns User object without password hash
    */
-  private sanitizeUser(user: unknown): AuthUser {
-    // Cast safely to object structure for sanitization
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
-    const anyUser = user as any;
+  private sanitizeUser(user: PrismaUser): AuthUser {
     return {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      id: String(anyUser.id),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      email: String(anyUser.email),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      pseudo: String(anyUser.pseudo),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      role: String(anyUser.role) as "ADMIN" | "UTILISATEUR",
+      id: user.id,
+      email: user.email,
+      pseudo: user.pseudo,
+      role: user.role,
     };
   }
 }

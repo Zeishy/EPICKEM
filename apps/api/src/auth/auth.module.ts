@@ -4,7 +4,6 @@ import { PassportModule } from "@nestjs/passport";
 import { AuthService } from "./auth.service.js";
 import { AuthController } from "./auth.controller.js";
 import { JwtStrategy } from "./strategies/index.js";
-import { PrismaService } from "../common/prisma/index.js";
 
 const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET;
@@ -24,7 +23,7 @@ const getJwtSecret = (): string => {
       signOptions: { expiresIn: "24h" },
     }),
   ],
-  providers: [AuthService, JwtStrategy, PrismaService],
+  providers: [AuthService, JwtStrategy],
   controllers: [AuthController],
   exports: [AuthService],
 })
