@@ -69,7 +69,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Générer le client Prisma
-        run: pnpm exec prisma generate
+        env:
+          DATABASE_URL: "postgresql://test:test@localhost:5432/test"
+        run: pnpm --filter api exec prisma generate
 
       # Les PR sont fusionnées en squash : c'est leur titre qui devient le message du commit.
       - name: Titre de la pull request
