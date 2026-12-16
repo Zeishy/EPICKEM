@@ -13,6 +13,7 @@ allowBuilds:
   # NestJS Swagger (issue #15) : esbuild nécessaire pour tsx, scarf est de la télémétrie.
   esbuild: true
   "@scarf/scarf": false
+  argon2@0.45.3: true
 
 # Versions partagées : un paquet les référence avec "catalog:".
 catalog:
