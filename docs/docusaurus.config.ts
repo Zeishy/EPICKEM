@@ -51,7 +51,7 @@ const config: Config = {
           path: ".",
           include: [
             "README.md",
-            "{utilisateur,technique,connecteurs,adr,accessibilite,brand}/**/*.{md,mdx}",
+            "{utilisateur,technique,connecteurs,adr,accessibilite,identite}/**/*.{md,mdx}",
           ],
           routeBasePath: "/",
           // Garde le numéro des ADR dans leur adresse : /adr/001-stack-technique.
