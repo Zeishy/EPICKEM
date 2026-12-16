@@ -18,6 +18,7 @@ const sidebars: SidebarsConfig = {
     section("Connecteurs", "connecteurs"),
     section("Décisions d'architecture", "adr"),
     section("Accessibilité", "accessibilite"),
+    section("Identité", "identite"),
   ],
 };
 
