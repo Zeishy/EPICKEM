@@ -113,6 +113,11 @@ jobs:
       - name: Installation en une commande
         run: pnpm bootstrap --no-dev
 
+      - name: Générer le client Prisma
+        env:
+          DATABASE_URL: "postgresql://test:test@localhost:5432/test"
+        run: pnpm --filter api exec prisma generate
+
       - name: Services joignables
         run: |
           docker compose exec -T postgres psql -U epickem -d epickem -c "select 1"
