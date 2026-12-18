@@ -8,4 +8,3 @@ describe("Tournoi Module (Integration - Placeholder)", () => {
     // Integration tests will be implemented once database infrastructure is available
   });
 });
-
