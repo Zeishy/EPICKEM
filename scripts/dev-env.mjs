@@ -125,6 +125,11 @@ function migrateAndSeed() {
   ok("Base de données migrée et données de démo chargées");
 }
 
+function generatePrismaTypes() {
+  runOrFail("pnpm --filter api exec prisma generate", "La génération des types Prisma a échoué.");
+  ok("Types Prisma générés");
+}
+
 const commands = {
   bootstrap(args) {
     step("Vérification des prérequis");
@@ -140,6 +145,9 @@ const commands = {
 
     step("Services PostgreSQL et Redis");
     servicesUp();
+
+    step("Génération des types Prisma");
+    generatePrismaTypes();
 
     step("Compilation des paquets partagés");
     runOrFail("pnpm build", "La compilation a échoué.", [

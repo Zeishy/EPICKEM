@@ -3,6 +3,7 @@ import { LoggerModule } from "nestjs-pino";
 import { PrismaModule } from "./common/prisma/index.js";
 import { HealthModule } from "./health/health.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { TournoiModule } from "./tournoi/index.js";
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AuthModule } from "./auth/auth.module.js";
     }),
     HealthModule,
     AuthModule,
+    TournoiModule,
   ],
 })
 export class AppModule {}
