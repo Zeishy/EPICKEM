@@ -57,7 +57,7 @@ describe("DomainEventBusService", () => {
       const mockEmit = vi.mocked(eventEmitterMock.emit);
       expect(mockEmit).toHaveBeenCalledOnce();
 
-      const emittedEvent = mockEmit.mock.calls[0][1] as MatchResultRecorded;
+      const emittedEvent = mockEmit.mock.calls[0]![1] as MatchResultRecorded;
       expect(emittedEvent).toMatchObject({
         eventType: "MatchResultRecorded",
         eventId,
@@ -93,7 +93,7 @@ describe("DomainEventBusService", () => {
       const mockEmit = vi.mocked(eventEmitterMock.emit);
       expect(mockEmit).toHaveBeenCalledOnce();
 
-      const emittedEvent = mockEmit.mock.calls[0][1] as MatchResultRecorded;
+      const emittedEvent = mockEmit.mock.calls[0]![1] as MatchResultRecorded;
       expect(emittedEvent).toMatchObject({
         isCorrection: true,
         correctionReason: "dispute",
@@ -122,7 +122,7 @@ describe("DomainEventBusService", () => {
       const mockEmit = vi.mocked(eventEmitterMock.emit);
       expect(mockEmit).toHaveBeenCalledOnce();
 
-      const emittedEvent = mockEmit.mock.calls[0][1] as MatchResultRecorded;
+      const emittedEvent = mockEmit.mock.calls[0]![1] as MatchResultRecorded;
       expect(emittedEvent).toMatchObject({
         source: "startgg_sync",
       });
@@ -148,7 +148,7 @@ describe("DomainEventBusService", () => {
       // eslint-disable-next-line @typescript-eslint/unbound-method
       const mockEmit = vi.mocked(eventEmitterMock.emit);
 
-      const emittedEvent = mockEmit.mock.calls[0][1] as MatchResultRecorded;
+      const emittedEvent = mockEmit.mock.calls[0]![1] as MatchResultRecorded;
 
       expect(emittedEvent.timestamp).toBeInstanceOf(Date);
       expect(emittedEvent.timestamp.getTime()).toBeGreaterThanOrEqual(beforeEmit.getTime());
