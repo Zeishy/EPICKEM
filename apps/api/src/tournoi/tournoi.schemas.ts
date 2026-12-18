@@ -1,27 +1,12 @@
 import { z } from "zod";
-import {
-  TournoiLieu,
-  TournoiVisibilite,
-  ModeParticipant,
-  ModePronostic,
-} from "@prisma/client";
+import { TournoiLieu, TournoiVisibilite, ModeParticipant, ModePronostic } from "@prisma/client";
 
 // Enum schemas
-const TournoiLieuSchema = z.enum([
-  TournoiLieu.EN_LIGNE,
-  TournoiLieu.PRESENTIEL,
-  TournoiLieu.MIXTE,
-]);
+const TournoiLieuSchema = z.enum([TournoiLieu.EN_LIGNE, TournoiLieu.PRESENTIEL, TournoiLieu.MIXTE]);
 
-const TournoiVisibiliteSchema = z.enum([
-  TournoiVisibilite.PUBLIQUE,
-  TournoiVisibilite.INVITATION,
-]);
+const TournoiVisibiliteSchema = z.enum([TournoiVisibilite.PUBLIQUE, TournoiVisibilite.INVITATION]);
 
-const ModeParticipantSchema = z.enum([
-  ModeParticipant.SOLO,
-  ModeParticipant.EQUIPE,
-]);
+const ModeParticipantSchema = z.enum([ModeParticipant.SOLO, ModeParticipant.EQUIPE]);
 
 const ModePronosticSchema = z.enum([
   ModePronostic.MATCH,
