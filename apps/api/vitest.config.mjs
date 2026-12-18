@@ -6,10 +6,20 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // TODO: npm#4828 - rolldown WASI binding broken on Windows with Node 20
+    // Once upgraded to Node 22+, can remove pool: "threads", isolate: false, and rollup config
+    pool: "threads",
+    isolate: false,
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
       exclude: ["node_modules/", "dist/"],
+    },
+  },
+  build: {
+    rollupOptions: {
+      // Disable rolldown bundling on Windows/Node 20
+      external: [],
     },
   },
   resolve: {

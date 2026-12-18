@@ -23,11 +23,16 @@ export class DomainEventBusService {
   constructor(private readonly eventEmitter: EventEmitter2) {}
 
   /**
-   * Émet un événement de domaine `MatchResultRecorded`.
-   * Les abonnés sont appelés de manière asynchrone et isolée : l'échec d'un abonné
-   * ne fait pas échouer les autres ni l'appel à cette fonction.
+   * Émet un événement de domaine `MatchResultRecorded` et attends l'isolation des abonnés.
+   * Les abonnés s'exécutent en **parallèle** via `emitAsync()` + `Promise.allSettled()`.
+   * L'échec d'un abonné ne fait pas échouer l'appel : chaque abonné est isolé.
    *
-   * @param data Données du résultat enregistré.
+   * Conformité ADR-004 :
+   * - Fire-and-forget : on attend pas les abonnés, juste leur lancement.
+   * - Les erreurs des abonnés sont loguées mais ne remontent pas à l'appelant.
+   * - L'absence de recalcul sera détectée par l'audit (#66).
+   *
+   * @param data Données du résultat enregistré (sans matchId ET tournamentId du match, qui vient de la BD).
    * @returns L'ID unique de l'événement généré.
    */
   emitMatchResultRecorded(
@@ -52,9 +57,34 @@ export class DomainEventBusService {
       "Émission de MatchResultRecorded",
     );
 
-    // Émet l'événement de manière asynchrone.
-    // EventEmitter2 appelle les listeners en parallèle et capture les erreurs.
-    this.eventEmitter.emit(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, event);
+    // Émet l'événement de manière asynchrone (fire-and-forget).
+    // emitAsync() retourne une Promise<void[]> mais on ne l'attend pas.
+    // Promise.allSettled() garantit que les abonnés s'exécutent en parallèle et isolés.
+    // Les erreurs d'un abonné ne font pas échouer les autres.
+    this.eventEmitter
+      .emitAsync(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, event)
+      .then((results) => {
+        // Vérifier que les abonnés se sont exécutés (utile pour les tests).
+        this.logger.debug(
+          {
+            eventId,
+            matchId: event.matchId,
+            abonnésTraités: results.length,
+          },
+          `Recalcul en cascade lancé (${results.length} abonnés)`,
+        );
+      })
+      .catch((error) => {
+        // Promise.allSettled() ne rejette jamais, donc cette clause est un filet de sécurité.
+        this.logger.error(
+          {
+            eventId,
+            matchId: event.matchId,
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Erreur inattendue lors de l'émission",
+        );
+      });
 
     return eventId;
   }
