@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
 import { LoggerModule } from "nestjs-pino";
 import { PrismaModule } from "./common/prisma/index.js";
 import { HealthModule } from "./health/health.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { JwtAuthGuard, RolesGuard } from "./auth/guards/index.js";
 
 @Module({
   imports: [
@@ -25,6 +27,13 @@ import { AuthModule } from "./auth/auth.module.js";
     }),
     HealthModule,
     AuthModule,
+  ],
+  providers: [
+    // Toute route est protégée par défaut : une route sans `@Public()` exige un jeton valide,
+    // et une route sans `@Roles(...)` accepte tout utilisateur connecté.
+    // L'ordre compte : on authentifie avant de vérifier le rôle.
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}
