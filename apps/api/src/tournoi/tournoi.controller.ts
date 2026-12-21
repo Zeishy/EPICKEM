@@ -24,7 +24,7 @@ import {
   type UpdateTournoiInput,
   type TournoiListQuery,
 } from "./tournoi.schemas.js";
-import { JwtAuthGuard } from "../auth/guards/index.js";
+import { JwtAuthGuard, OptionalJwtAuthGuard } from "../auth/guards/index.js";
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from "@nestjs/swagger";
 import type { Tournoi } from "@prisma/client";
 import type { Request as ExpressRequest } from "express";
@@ -127,6 +127,7 @@ export class TournoiController {
   }
 
   @Get("by-slug/:slug")
+  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Récupérer un tournoi par son slug",
@@ -142,12 +143,8 @@ export class TournoiController {
     description: "Tournoi trouvé",
   })
   @ApiResponse({
-    status: 401,
-    description: "Accès refusé au tournoi privé",
-  })
-  @ApiResponse({
     status: 404,
-    description: "Tournoi non trouvé",
+    description: "Tournoi non trouvé (ou privé et non autorisé)",
   })
   async getBySlug(@Param("slug") slug: string, @Req() req: ExpressRequest): Promise<Tournoi> {
     const user = req.user as unknown as AuthUser | undefined;
@@ -159,6 +156,7 @@ export class TournoiController {
   }
 
   @Get(":id")
+  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Récupérer un tournoi par son ID",
@@ -174,12 +172,8 @@ export class TournoiController {
     description: "Tournoi trouvé",
   })
   @ApiResponse({
-    status: 401,
-    description: "Accès refusé au tournoi privé",
-  })
-  @ApiResponse({
     status: 404,
-    description: "Tournoi non trouvé",
+    description: "Tournoi non trouvé (ou privé et non autorisé)",
   })
   async getById(@Param("id") id: string, @Req() req: ExpressRequest): Promise<Tournoi> {
     const user = req.user as unknown as AuthUser | undefined;
@@ -191,6 +185,7 @@ export class TournoiController {
   }
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Lister les tournois",

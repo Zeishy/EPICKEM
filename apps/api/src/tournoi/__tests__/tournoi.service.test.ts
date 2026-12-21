@@ -3,12 +3,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from "vitest";
 import { TournoiService } from "../tournoi.service.js";
 import { PrismaService } from "../../common/prisma/index.js";
-import {
-  ConflictException,
-  NotFoundException,
-  ForbiddenException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { ConflictException, NotFoundException, ForbiddenException } from "@nestjs/common";
 import type { CreateTournoiInput, UpdateTournoiInput } from "../tournoi.schemas.js";
 import type { AuthUser } from "../../auth/auth.types.js";
 import {
@@ -139,7 +134,6 @@ describe("TournoiService", () => {
       };
 
       // Create a PrismaClientKnownRequestError for P2002 (unique constraint)
-
       const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
       prismaError.message = "Unique constraint failed on the fields: (`slug`)";
       prismaError.code = "P2002";
@@ -164,7 +158,6 @@ describe("TournoiService", () => {
       };
 
       // Create a PrismaClientKnownRequestError for P2003 (foreign key)
-
       const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
       prismaError.message = "Foreign key constraint failed on the field: `jeuId`";
       prismaError.code = "P2003";
@@ -234,14 +227,14 @@ describe("TournoiService", () => {
       expect(result).toBeNull();
     });
 
-    it("should throw UnauthorizedException for private tournament to non-admin user", async () => {
+    it("should return null for private tournament to non-admin user", async () => {
       const privateTournoi = { ...mockTournoi, visibilite: TournoiVisibilite.INVITATION };
 
       vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(privateTournoi);
 
-      await expect(tournoiService.getTournoiById(mockTournoi.id, mockUser)).rejects.toThrow(
-        UnauthorizedException,
-      );
+      const result = await tournoiService.getTournoiById(mockTournoi.id, mockUser);
+
+      expect(result).toBeNull();
     });
 
     it("should return private tournament for admin user", async () => {
@@ -303,6 +296,90 @@ describe("TournoiService", () => {
           take: 10,
         }),
       );
+    });
+  });
+
+  describe("updateTournoi - Invariant validation", () => {
+    it("should reject PATCH with EQUIPE mode but missing team sizes", async () => {
+      const soloTournoi = { ...mockTournoi, modeParticipant: ModeParticipant.SOLO };
+      const input: UpdateTournoiInput = {
+        modeParticipant: ModeParticipant.EQUIPE,
+        // No tailleEquipeMin/Max provided
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(soloTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...soloTournoi,
+        modeParticipant: ModeParticipant.EQUIPE,
+        tailleEquipeMin: null,
+        tailleEquipeMax: null,
+      });
+
+      await expect(
+        tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should reject PATCH with tailleEquipeMin > tailleEquipeMax", async () => {
+      const equipesTournoi = {
+        ...mockTournoi,
+        modeParticipant: ModeParticipant.EQUIPE,
+        tailleEquipeMin: 2,
+        tailleEquipeMax: 4,
+      };
+      const input: UpdateTournoiInput = {
+        tailleEquipeMin: 10,
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(equipesTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...equipesTournoi,
+        tailleEquipeMin: 10,
+      });
+
+      await expect(
+        tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should reject PATCH with commenceAt >= termineAt", async () => {
+      const input: UpdateTournoiInput = {
+        commenceAt: new Date("2024-12-31"),
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(mockTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...mockTournoi,
+        commenceAt: new Date("2024-12-31"),
+        termineAt: new Date("2024-12-26"), // Earlier than commenceAt
+      });
+
+      await expect(
+        tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should allow valid PATCH with partial EQUIPE team sizes if existing state is valid", async () => {
+      const validEquipesTournoi = {
+        ...mockTournoi,
+        modeParticipant: ModeParticipant.EQUIPE,
+        tailleEquipeMin: 2,
+        tailleEquipeMax: 4,
+      };
+      const input: UpdateTournoiInput = {
+        nom: "Updated Name",
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(validEquipesTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...validEquipesTournoi,
+        nom: "Updated Name",
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.nom).toBe("Updated Name");
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
     });
   });
 });

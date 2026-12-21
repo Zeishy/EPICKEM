@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents, @typescript-eslint/no-unsafe-return */
 import {
   Injectable,
   ConflictException,
   NotFoundException,
   ForbiddenException,
-  UnauthorizedException,
 } from "@nestjs/common";
 import { PrismaService } from "../common/prisma/index.js";
 import type {
@@ -13,7 +12,7 @@ import type {
   TournoiListQuery,
 } from "./tournoi.schemas.js";
 import type { Tournoi } from "@prisma/client";
-import { TournoiStatut, TournoiVisibilite } from "@prisma/client";
+import { TournoiStatut, TournoiVisibilite, ModeParticipant } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library.js";
 import type { AuthUser } from "../auth/auth.types.js";
 
@@ -114,6 +113,9 @@ export class TournoiService {
         },
       });
 
+      // Validate cross-field invariants on the final state
+      this.validateTournoiInvariants(updated);
+
       return updated;
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
@@ -143,12 +145,12 @@ export class TournoiService {
       return null;
     }
 
-    // Check visibility: only admins can see private tournaments they're not invited to
+    // Check visibility: private tournaments are invisible to non-admins
     if (
       tournoi.visibilite === TournoiVisibilite.INVITATION &&
       (!currentUser || currentUser.role !== "ADMIN")
     ) {
-      throw new UnauthorizedException("Vous n'avez pas accès à ce tournoi");
+      return null;
     }
 
     return tournoi;
@@ -169,12 +171,12 @@ export class TournoiService {
       return null;
     }
 
-    // Check visibility: only admins can see private tournaments they're not invited to
+    // Check visibility: private tournaments are invisible to non-admins
     if (
       tournoi.visibilite === TournoiVisibilite.INVITATION &&
       (!currentUser || currentUser.role !== "ADMIN")
     ) {
-      throw new UnauthorizedException("Vous n'avez pas accès à ce tournoi");
+      return null;
     }
 
     return tournoi;
@@ -187,7 +189,6 @@ export class TournoiService {
    * @returns Array of tournaments
    */
   async listTournois(options?: TournoiListQuery, currentUser?: AuthUser): Promise<Tournoi[]> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return await this.prisma.tournoi.findMany({
       where: {
         jeuId: options?.jeuId,
@@ -200,5 +201,33 @@ export class TournoiService {
       take: options?.take,
       orderBy: { createdAt: "desc" },
     });
+  }
+
+  /**
+   * Validate cross-field invariants on the final tournament state
+   * Called after merging an update patch with existing tournament
+   * @param tournoi The final tournament state to validate
+   * @throws BadRequestException if invariants are violated
+   */
+  private validateTournoiInvariants(tournoi: Tournoi): void {
+    // If EQUIPE mode, both team sizes must be defined
+    if (tournoi.modeParticipant === ModeParticipant.EQUIPE) {
+      if (!tournoi.tailleEquipeMin || !tournoi.tailleEquipeMax) {
+        throw new ConflictException(
+          "Un tournoi en mode ÉQUIPE doit avoir tailleEquipeMin et tailleEquipeMax",
+        );
+      }
+      // Min must not exceed max
+      if (tournoi.tailleEquipeMin > tournoi.tailleEquipeMax) {
+        throw new ConflictException("tailleEquipeMin ne peut pas être supérieur à tailleEquipeMax");
+      }
+    }
+
+    // If both dates are set, start must be before end
+    if (tournoi.commenceAt && tournoi.termineAt) {
+      if (tournoi.commenceAt >= tournoi.termineAt) {
+        throw new ConflictException("commenceAt doit être antérieur à termineAt");
+      }
+    }
   }
 }
