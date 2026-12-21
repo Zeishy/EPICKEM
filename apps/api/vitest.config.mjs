@@ -11,6 +11,18 @@ export default defineConfig({
       reporter: ["text", "json", "html"],
       exclude: ["node_modules/", "dist/"],
     },
+    // Disable bundling to avoid rolldown WASI binding issue on Windows
+    deps: {
+      inline: true,
+      fallbackCJS: true,
+    },
+    // Use threads pool for better performance
+    pool: "threads",
+    poolOptions: {
+      threads: {
+        isolate: false,
+      },
+    },
   },
   resolve: {
     alias: {
