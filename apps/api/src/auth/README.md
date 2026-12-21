@@ -18,16 +18,18 @@ auth/
 │   └── login-response.dto.ts # Type de réponse pour Swagger
 ├── guards/
 │   ├── jwt-auth.guard.ts    # Exige un jeton, sauf sur @Public()
+│   ├── optional-jwt-auth.guard.ts # Authentifie si un jeton est présent, sans l'exiger
 │   └── roles.guard.ts       # Vérifie le rôle exigé par @Roles(...)
 ├── strategies/
 │   └── jwt.strategy.ts      # Stratégie Passport JWT
 └── __tests__/
     ├── auth.integration.test.ts
     ├── jwt-auth.guard.test.ts
+    ├── optional-jwt-auth.guard.test.ts
     └── roles.guard.test.ts
 ```
 
-Les deux guards sont enregistrés globalement dans `AppModule` : voir [Rôles et permissions](#rôles-et-permissions).
+`JwtAuthGuard` et `RolesGuard` sont enregistrés globalement dans `AppModule` ; `OptionalJwtAuthGuard` se pose route par route. Voir [Rôles et permissions](#rôles-et-permissions).
 
 ## Endpoints
 
@@ -171,6 +173,17 @@ async list(@Req() req: ExpressRequest) {
 ```
 
 Sans ce comportement, `@Public()` rendrait `req.user` définitivement vide et toute règle de visibilité écrite en aval serait inopérante — la liste des tournois ne montrerait jamais autre chose que le contenu public, y compris à un administrateur.
+
+`OptionalJwtAuthGuard` exprime la même intention de façon explicite, pour une route dont on veut dire noir sur blanc que l'authentification est facultative :
+
+```ts
+@Public()
+@UseGuards(OptionalJwtAuthGuard)
+@Get()
+async list(@Req() req: ExpressRequest) { ... }
+```
+
+**`@Public()` reste indispensable** : les guards globaux s'exécutent _avant_ ceux de la route, donc sans lui le `JwtAuthGuard` global refuse la requête en 401 avant que `OptionalJwtAuthGuard` n'ait son mot à dire.
 
 ### Pour les routes d'administration
 
