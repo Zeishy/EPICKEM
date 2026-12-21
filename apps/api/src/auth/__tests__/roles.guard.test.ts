@@ -4,7 +4,10 @@ import { Reflector } from "@nestjs/core";
 import { Role } from "@prisma/client";
 import { RolesGuard } from "../guards/roles.guard.js";
 import { Roles } from "../decorators/index.js";
-import type { AuthUser } from "../auth.types.js";
+import type { AuthUser, Role as RoleLocal } from "../auth.types.js";
+
+/** Vrai seulement si les deux types décrivent exactement le même ensemble de valeurs. */
+type Identiques<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 /** Routes de test : le décorateur y pose ses métadonnées, comme sur un vrai contrôleur. */
 class RoutesTest {
@@ -44,6 +47,20 @@ function contexte(
     switchToHttp: () => ({ getRequest: () => ({ user }) }),
   } as unknown as ExecutionContext;
 }
+
+/**
+ * `auth.types.ts` redéclare les rôles au lieu d'importer l'enum Prisma, pour que `src/` compile
+ * sans client généré. C'est ici qu'on s'assure que les deux ne divergent pas : ce fichier est
+ * exclu du build, donc il ne tourne que là où le client Prisma existe.
+ */
+describe("Alignement avec l'enum Prisma", () => {
+  it("déclare exactement les mêmes rôles que Prisma", () => {
+    const alignes: Identiques<RoleLocal, Role> = true;
+
+    expect(alignes).toBe(true);
+    expect(Object.keys(Role).sort()).toEqual(["ADMIN", "UTILISATEUR"]);
+  });
+});
 
 describe("RolesGuard", () => {
   const guard = new RolesGuard(new Reflector());

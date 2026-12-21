@@ -1,9 +1,8 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import type { Role } from "@prisma/client";
 import { ROLES_KEY } from "../decorators/index.js";
-import type { AuthUser } from "../auth.types.js";
+import type { AuthUser, Role } from "../auth.types.js";
 
 /**
  * Vérifie le rôle exigé par `@Roles(...)`.

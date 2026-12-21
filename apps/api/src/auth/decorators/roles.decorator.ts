@@ -1,5 +1,5 @@
 import { SetMetadata } from "@nestjs/common";
-import type { Role } from "@prisma/client";
+import type { Role } from "../auth.types.js";
 
 /** Clé de métadonnée lue par `RolesGuard`. */
 export const ROLES_KEY = "auth:roles";
