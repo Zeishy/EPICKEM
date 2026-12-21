@@ -107,7 +107,11 @@ describe("TournoiService", () => {
         modePronostic: ModePronostic.MATCH,
       };
 
-      vi.mocked(prismaService.tournoi.create).mockResolvedValue(mockTournoi);
+      vi.mocked(prismaService.tournoi.create).mockResolvedValue({
+        ...mockTournoi,
+        nom: input.nom,
+        slug: input.slug,
+      });
 
       const result = await tournoiService.createTournoi(input, mockAdmin.id);
 
