@@ -18,6 +18,7 @@ import {
   ModePronostic,
   TournoiStatut,
 } from "@prisma/client";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library.js";
 
 describe("TournoiService", () => {
   let moduleRef: TestingModule;
@@ -133,8 +134,10 @@ describe("TournoiService", () => {
         modePronostic: ModePronostic.MATCH,
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const prismaError = new Error("Unique constraint failed") as any;
+      // Create a PrismaClientKnownRequestError for P2002 (unique constraint)
+
+      const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
+      prismaError.message = "Unique constraint failed on the fields: (`slug`)";
       prismaError.code = "P2002";
       prismaError.meta = { target: ["slug"] };
 
@@ -156,8 +159,10 @@ describe("TournoiService", () => {
         modePronostic: ModePronostic.MATCH,
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const prismaError = new Error("Foreign key constraint failed") as any;
+      // Create a PrismaClientKnownRequestError for P2003 (foreign key)
+
+      const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
+      prismaError.message = "Foreign key constraint failed on the field: `jeuId`";
       prismaError.code = "P2003";
 
       vi.mocked(prismaService.tournoi.create).mockRejectedValue(prismaError);
