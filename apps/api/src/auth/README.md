@@ -155,6 +155,23 @@ Deux décorateurs pour s'en écarter :
 
 Les deux se posent sur une méthode ou sur une classe entière ; celui de la méthode l'emporte.
 
+### « Public » ne veut pas dire « anonyme »
+
+Passport est interrogé sur **toutes** les routes, y compris celles marquées `@Public()`. Une route publique reçoit donc `req.user` quand l'appelant présente un jeton valide, et `undefined` sinon. Un jeton expiré ou malformé y est traité comme une absence de jeton, pour qu'une route ouverte à tous le reste.
+
+C'est ce qui permet à une route consultable sans compte d'adapter sa réponse à celui qui la demande :
+
+```ts
+@Public()
+@Get()
+async list(@Req() req: ExpressRequest) {
+  const user = req.user as AuthUser | undefined;
+  // user est renseigné pour un administrateur connecté, undefined pour un visiteur
+}
+```
+
+Sans ce comportement, `@Public()` rendrait `req.user` définitivement vide et toute règle de visibilité écrite en aval serait inopérante — la liste des tournois ne montrerait jamais autre chose que le contenu public, y compris à un administrateur.
+
 ### Pour les routes d'administration
 
 Rien à importer côté guard, seulement le décorateur :

@@ -1,9 +1,11 @@
+import { UnauthorizedException } from "@nestjs/common";
 import type { ExecutionContext, Type } from "@nestjs/common";
 import { APP_GUARD, Reflector } from "@nestjs/core";
 import { JwtAuthGuard } from "../guards/jwt-auth.guard.js";
 import { RolesGuard } from "../guards/roles.guard.js";
 import { Public } from "../decorators/index.js";
 import { AppModule } from "../../app.module.js";
+import type { AuthUser } from "../auth.types.js";
 
 class RoutesTest {
   @Public()
@@ -24,38 +26,71 @@ function contexte(classe: object, methode: (...args: never[]) => unknown): Execu
   } as unknown as ExecutionContext;
 }
 
+const utilisateur: AuthUser = {
+  id: "u1",
+  email: "u1@example.test",
+  pseudo: "u1",
+  role: "UTILISATEUR",
+};
+
+const ouverte = () => contexte(RoutesTest, RoutesTest.prototype.ouverte);
+const protegee = () => contexte(RoutesTest, RoutesTest.prototype.protegee);
+const classeOuverte = () => contexte(ControleurOuvert, ControleurOuvert.prototype.heritee);
+
 describe("JwtAuthGuard", () => {
   const guard = new JwtAuthGuard(new Reflector());
-  /** La classe produite par `AuthGuard("jwt")`, dont `canActivate` parle à Passport. */
-  const parent = Object.getPrototypeOf(JwtAuthGuard.prototype) as {
-    canActivate: (ctx: ExecutionContext) => boolean;
-  };
 
-  it("ouvre une route marquée @Public() sans passer par Passport", () => {
-    const passport = vi.spyOn(parent, "canActivate");
+  describe("route protégée", () => {
+    it("renvoie l'utilisateur quand Passport en a tiré un", () => {
+      expect(guard.handleRequest(null, utilisateur, null, protegee())).toEqual(utilisateur);
+    });
 
-    expect(guard.canActivate(contexte(RoutesTest, RoutesTest.prototype.ouverte))).toBe(true);
-    expect(passport).not.toHaveBeenCalled();
+    it("refuse quand Passport n'a pas d'utilisateur", () => {
+      expect(() => guard.handleRequest(null, false, null, protegee())).toThrow(
+        UnauthorizedException,
+      );
+    });
 
-    passport.mockRestore();
+    it("propage l'erreur de Passport telle quelle", () => {
+      const panne = new Error("jeton illisible");
+
+      expect(() => guard.handleRequest(panne, false, null, protegee())).toThrow(panne);
+    });
   });
 
-  it("ouvre les routes d'une classe marquée @Public()", () => {
-    const passport = vi.spyOn(parent, "canActivate");
+  describe("route publique", () => {
+    it("laisse passer sans utilisateur", () => {
+      expect(guard.handleRequest(null, false, null, ouverte())).toBeUndefined();
+    });
 
-    expect(guard.canActivate(contexte(ControleurOuvert, ControleurOuvert.prototype.heritee))).toBe(
-      true,
-    );
-    expect(passport).not.toHaveBeenCalled();
+    it("laisse passer sans utilisateur sur une classe entière marquée @Public()", () => {
+      expect(guard.handleRequest(null, false, null, classeOuverte())).toBeUndefined();
+    });
 
-    passport.mockRestore();
+    it("traite un jeton invalide comme une absence de jeton", () => {
+      const panne = new Error("jwt expired");
+
+      expect(guard.handleRequest(panne, false, null, ouverte())).toBeUndefined();
+    });
+
+    /**
+     * Le point qui compte : une route ouverte à tous doit quand même savoir qui l'appelle,
+     * sinon toute règle de visibilité écrite en aval reste lettre morte.
+     */
+    it("renseigne tout de même l'utilisateur quand un jeton valide est présenté", () => {
+      expect(guard.handleRequest(null, utilisateur, null, ouverte())).toEqual(utilisateur);
+    });
   });
 
-  it("délègue à Passport sur une route non marquée", () => {
+  it("interroge Passport sur toute route, publique comprise", () => {
+    const parent = Object.getPrototypeOf(JwtAuthGuard.prototype) as {
+      canActivate: (ctx: ExecutionContext) => boolean;
+    };
     const passport = vi.spyOn(parent, "canActivate").mockReturnValue(true);
 
-    expect(guard.canActivate(contexte(RoutesTest, RoutesTest.prototype.protegee))).toBe(true);
-    expect(passport).toHaveBeenCalledOnce();
+    expect(guard.canActivate(ouverte())).toBe(true);
+    expect(guard.canActivate(protegee())).toBe(true);
+    expect(passport).toHaveBeenCalledTimes(2);
 
     passport.mockRestore();
   });
