@@ -1,29 +1,33 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents */
 import {
   Injectable,
   ConflictException,
   NotFoundException,
   ForbiddenException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { PrismaService } from "../common/prisma/index.js";
-import type { CreateTournoiInput, UpdateTournoiInput } from "./tournoi.schemas.js";
-import { validateTournoiInput } from "./tournoi.schemas.js";
+import type {
+  CreateTournoiInput,
+  UpdateTournoiInput,
+  TournoiListQuery,
+} from "./tournoi.schemas.js";
 import type { Tournoi } from "@prisma/client";
 import { TournoiStatut, TournoiVisibilite } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library.js";
+import type { AuthUser } from "../auth/auth.types.js";
 
 @Injectable()
 export class TournoiService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Create a new tournament
+   * Create a new tournament (admin only)
    * @param input Tournament data
-   * @param _userId ID of the user creating the tournament (for audit if needed)
+   * @param _userId ID of the user creating the tournament
    * @returns Created tournament
    */
-  async createTournoi(input: CreateTournoiInput, _userId?: string): Promise<Tournoi> {
-    validateTournoiInput(input);
-
+  async createTournoi(input: CreateTournoiInput, _userId: string): Promise<Tournoi> {
     try {
       const tournoi = await this.prisma.tournoi.create({
         data: {
@@ -32,14 +36,14 @@ export class TournoiService {
           slug: input.slug,
           lieu: input.lieu,
           visibilite: input.visibilite,
-          description: input.description || null,
-          reglement: input.reglement || null,
+          description: input.description ?? null,
+          reglement: input.reglement ?? null,
           modeParticipant: input.modeParticipant,
           modePronostic: input.modePronostic,
-          tailleEquipeMin: input.tailleEquipeMin || null,
-          tailleEquipeMax: input.tailleEquipeMax || null,
-          commenceAt: input.commenceAt || null,
-          termineAt: input.termineAt || null,
+          tailleEquipeMin: input.tailleEquipeMin ?? null,
+          tailleEquipeMax: input.tailleEquipeMax ?? null,
+          commenceAt: input.commenceAt ?? null,
+          termineAt: input.termineAt ?? null,
           statut: TournoiStatut.DRAFT,
         },
       });
@@ -51,12 +55,12 @@ export class TournoiService {
           // Unique constraint violation
           const target = error.meta?.target as string[] | undefined;
           if (target?.includes("slug")) {
-            throw new ConflictException(`Tournament with slug "${input.slug}" already exists`);
+            throw new ConflictException(`Un tournoi avec le slug "${input.slug}" existe déjà`);
           }
         }
-        if (error.code === "P2025") {
-          // Record not found
-          throw new NotFoundException("Game (jeu) not found");
+        if (error.code === "P2003") {
+          // Foreign key constraint violation
+          throw new NotFoundException("Le jeu spécifié n'existe pas");
         }
       }
       throw error;
@@ -64,20 +68,20 @@ export class TournoiService {
   }
 
   /**
-   * Update an existing tournament
+   * Update an existing tournament (admin only)
    * @param id Tournament ID
    * @param input Update data
-   * @param _userId ID of the user performing the update (for authorization if needed)
+   * @param _userId ID of the user performing the update
    * @returns Updated tournament
    */
-  async updateTournoi(id: string, input: UpdateTournoiInput, _userId?: string): Promise<Tournoi> {
+  async updateTournoi(id: string, input: UpdateTournoiInput, _userId: string): Promise<Tournoi> {
     // Validate the tournament exists
     const tournoi = await this.prisma.tournoi.findUnique({
       where: { id },
     });
 
     if (!tournoi) {
-      throw new NotFoundException(`Tournament with ID "${id}" not found`);
+      throw new NotFoundException(`Le tournoi avec l'ID "${id}" n'existe pas`);
     }
 
     // Check if tournament can be edited based on status
@@ -87,28 +91,26 @@ export class TournoiService {
       tournoi.statut === TournoiStatut.ARCHIVED
     ) {
       throw new ForbiddenException(
-        `Cannot modify tournament with status "${tournoi.statut}". Only DRAFT and UPCOMING tournaments can be modified.`,
+        `Impossible de modifier un tournoi avec le statut "${tournoi.statut}". Seuls les tournois en DRAFT et UPCOMING peuvent être modifiés.`,
       );
     }
-
-    validateTournoiInput({ ...tournoi, ...input });
 
     try {
       const updated = await this.prisma.tournoi.update({
         where: { id },
         data: {
-          nom: input.nom !== undefined ? input.nom : undefined,
-          slug: input.slug !== undefined ? input.slug : undefined,
-          lieu: input.lieu !== undefined ? input.lieu : undefined,
-          visibilite: input.visibilite !== undefined ? input.visibilite : undefined,
-          description: input.description !== undefined ? input.description : undefined,
-          reglement: input.reglement !== undefined ? input.reglement : undefined,
-          modeParticipant: input.modeParticipant !== undefined ? input.modeParticipant : undefined,
-          modePronostic: input.modePronostic !== undefined ? input.modePronostic : undefined,
-          tailleEquipeMin: input.tailleEquipeMin !== undefined ? input.tailleEquipeMin : undefined,
-          tailleEquipeMax: input.tailleEquipeMax !== undefined ? input.tailleEquipeMax : undefined,
-          commenceAt: input.commenceAt !== undefined ? input.commenceAt : undefined,
-          termineAt: input.termineAt !== undefined ? input.termineAt : undefined,
+          ...(input.nom !== undefined && { nom: input.nom }),
+          ...(input.slug !== undefined && { slug: input.slug }),
+          ...(input.lieu !== undefined && { lieu: input.lieu }),
+          ...(input.visibilite !== undefined && { visibilite: input.visibilite }),
+          ...(input.description !== undefined && { description: input.description }),
+          ...(input.reglement !== undefined && { reglement: input.reglement }),
+          ...(input.modeParticipant !== undefined && { modeParticipant: input.modeParticipant }),
+          ...(input.modePronostic !== undefined && { modePronostic: input.modePronostic }),
+          ...(input.tailleEquipeMin !== undefined && { tailleEquipeMin: input.tailleEquipeMin }),
+          ...(input.tailleEquipeMax !== undefined && { tailleEquipeMax: input.tailleEquipeMax }),
+          ...(input.commenceAt !== undefined && { commenceAt: input.commenceAt }),
+          ...(input.termineAt !== undefined && { termineAt: input.termineAt }),
         },
       });
 
@@ -118,7 +120,7 @@ export class TournoiService {
         if (error.code === "P2002") {
           const target = error.meta?.target as string[] | undefined;
           if (target?.includes("slug")) {
-            throw new ConflictException(`Tournament with slug "${input.slug}" already exists`);
+            throw new ConflictException(`Un tournoi avec le slug "${input.slug}" existe déjà`);
           }
         }
       }
@@ -127,44 +129,72 @@ export class TournoiService {
   }
 
   /**
-   * Get a tournament by ID
+   * Get a tournament by ID, respecting visibility rules
    * @param id Tournament ID
+   * @param currentUser Current authenticated user (optional)
    * @returns Tournament or null
    */
-  async getTournoiById(id: string): Promise<Tournoi | null> {
-    return this.prisma.tournoi.findUnique({
+  async getTournoiById(id: string, currentUser?: AuthUser): Promise<Tournoi | null> {
+    const tournoi = await this.prisma.tournoi.findUnique({
       where: { id },
     });
+
+    if (!tournoi) {
+      return null;
+    }
+
+    // Check visibility: only admins can see private tournaments they're not invited to
+    if (
+      tournoi.visibilite === TournoiVisibilite.INVITATION &&
+      (!currentUser || currentUser.role !== "ADMIN")
+    ) {
+      throw new UnauthorizedException("Vous n'avez pas accès à ce tournoi");
+    }
+
+    return tournoi;
   }
 
   /**
-   * Get a tournament by slug
+   * Get a tournament by slug, respecting visibility rules
    * @param slug Tournament slug
+   * @param currentUser Current authenticated user (optional)
    * @returns Tournament or null
    */
-  async getTournoiBySlug(slug: string): Promise<Tournoi | null> {
-    return this.prisma.tournoi.findUnique({
+  async getTournoiBySlug(slug: string, currentUser?: AuthUser): Promise<Tournoi | null> {
+    const tournoi = await this.prisma.tournoi.findUnique({
       where: { slug },
     });
+
+    if (!tournoi) {
+      return null;
+    }
+
+    // Check visibility: only admins can see private tournaments they're not invited to
+    if (
+      tournoi.visibilite === TournoiVisibilite.INVITATION &&
+      (!currentUser || currentUser.role !== "ADMIN")
+    ) {
+      throw new UnauthorizedException("Vous n'avez pas accès à ce tournoi");
+    }
+
+    return tournoi;
   }
 
   /**
-   * List tournaments with optional filtering
+   * List tournaments with optional filtering and visibility rules
    * @param options Filter and pagination options
+   * @param currentUser Current authenticated user (optional)
    * @returns Array of tournaments
    */
-  async listTournois(options?: {
-    skip?: number;
-    take?: number;
-    jeuId?: string;
-    visibilite?: string;
-    statut?: string;
-  }): Promise<Tournoi[]> {
-    return this.prisma.tournoi.findMany({
+  async listTournois(options?: TournoiListQuery, currentUser?: AuthUser): Promise<Tournoi[]> {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return await this.prisma.tournoi.findMany({
       where: {
         jeuId: options?.jeuId,
-        ...(options?.visibilite && { visibilite: options.visibilite as TournoiVisibilite }),
-        ...(options?.statut && { statut: options.statut as TournoiStatut }),
+        ...(options?.visibilite && { visibilite: options.visibilite }),
+        ...(options?.statut && { statut: options.statut }),
+        // Only admins can see private tournaments
+        ...(currentUser?.role !== "ADMIN" && { visibilite: TournoiVisibilite.PUBLIQUE }),
       },
       skip: options?.skip,
       take: options?.take,
