@@ -343,7 +343,7 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Isolation et Gestion d'Erreurs", () => {
-    it("should handle multiple subscribers in emitAsync chain", async () => {
+    it("should handle multiple subscribers in emitAsync chain", () => {
       vi.clearAllMocks();
       const data = {
         matchId: "match-010",
@@ -364,12 +364,16 @@ describe("DomainEventBusService Unit Tests", () => {
 
       service.emitMatchResultRecorded(data);
 
+      // Verify emitAsync was called with correct event name
       expect(mockEmitAsync).toHaveBeenCalledOnce();
+      const call = mockEmitAsync.mock.calls[0];
+      expect(call?.[0]).toBe(DOMAIN_EVENTS.MATCH_RESULT_RECORDED);
 
-      // Wait for async chain to complete
-      await vi.waitFor(() => {
-        expect(mockEmitAsync).toHaveBeenCalledOnce();
-      });
+      // Verify event structure
+      const event = call?.[1] as MatchResultRecorded;
+      expect(event.eventId).toBeDefined();
+      expect(event.matchId).toBe("match-010");
+      expect(event.tournamentId).toBe("tournament-010");
     });
 
     it("should handle subscriber error without throwing to caller", () => {
@@ -485,6 +489,8 @@ describe("DomainEventBusService Unit Tests", () => {
       const eventIds: string[] = [];
       // eslint-disable-next-line @typescript-eslint/unbound-method
       const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      // Reconfigure mock after clearAllMocks
+      mockEmitAsync.mockResolvedValue([]);
 
       for (const data of dataList) {
         const eventId = service.emitMatchResultRecorded(data);
