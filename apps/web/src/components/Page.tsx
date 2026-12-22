@@ -15,7 +15,7 @@ export function Page({ title, children }: PageProps) {
   usePageTitle(title);
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold">{title}</h1>
+      <h1 className="mb-6 text-title font-bold [font-stretch:115%]">{title}</h1>
       {children}
     </>
   );

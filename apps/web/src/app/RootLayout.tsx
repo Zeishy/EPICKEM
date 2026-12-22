@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { ThemeToggle } from "../components/ThemeToggle.tsx";
 import { APP_NAME } from "../config.ts";
 
 /** Identifiant du contenu principal, cible du lien d'évitement. */
@@ -37,18 +38,21 @@ export function RootLayout() {
 
       <header className="border-b border-border bg-surface-muted">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="rounded-control text-xl font-bold">
+          <Link to="/" className="rounded-control text-subtitle font-bold">
             {APP_NAME}
           </Link>
-          <nav aria-label="Navigation principale">
-            <ul className="flex gap-4">
-              <li>
-                <NavLink to="/" end className={navLinkClass}>
-                  Accueil
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
+          <div className="flex items-center gap-4">
+            <nav aria-label="Navigation principale">
+              <ul className="flex gap-4">
+                <li>
+                  <NavLink to="/" end className={navLinkClass}>
+                    Accueil
+                  </NavLink>
+                </li>
+              </ul>
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -62,7 +66,7 @@ export function RootLayout() {
       </main>
 
       <footer className="border-t border-border bg-surface-muted">
-        <p className="mx-auto max-w-5xl px-4 py-4 text-sm text-fg-muted">
+        <p className="mx-auto max-w-5xl px-4 py-4 text-small text-fg-muted">
           {APP_NAME} · points, badges et titres uniquement, aucun jeu d'argent.
         </p>
       </footer>
