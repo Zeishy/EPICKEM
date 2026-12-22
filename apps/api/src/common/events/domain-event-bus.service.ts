@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { randomUUID } from "crypto";
+import { randomUUID } from "node:crypto";
 import { DOMAIN_EVENTS } from "./domain-events.js";
 import type { MatchResultRecorded } from "./domain-events.js";
 
@@ -23,17 +23,18 @@ export class DomainEventBusService {
   constructor(private readonly eventEmitter: EventEmitter2) {}
 
   /**
-   * Émet un événement de domaine `MatchResultRecorded` et attends l'isolation des abonnés.
-   * Les abonnés s'exécutent en **parallèle** via `emitAsync()` + `Promise.allSettled()`.
-   * L'échec d'un abonné ne fait pas échouer l'appel : chaque abonné est isolé.
+   * Émet un événement de domaine `MatchResultRecorded` avec isolation des abonnés.
+   * Les abonnés s'exécutent en **parallèle** et sont **isolés** les uns des autres.
+   * L'échec d'un abonné ne fait pas échouer les autres ni l'émission elle-même.
    *
    * Conformité ADR-004 :
-   * - Fire-and-forget : on attend pas les abonnés, juste leur lancement.
-   * - Les erreurs des abonnés sont loguées mais ne remontent pas à l'appelant.
-   * - L'absence de recalcul sera détectée par l'audit (#66).
+   * - Fire-and-forget : on attend pas les abonnés, juste leur lancement
+   * - Promise.allSettled() garantit l'isolation
+   * - Les erreurs des abonnés sont loguées mais ne remontent pas à l'appelant
+   * - L'absence de recalcul sera détectée par un audit futur
    *
-   * @param data Données du résultat enregistré (sans matchId ET tournamentId du match, qui vient de la BD).
-   * @returns L'ID unique de l'événement généré.
+   * @param data Données du résultat enregistré
+   * @returns L'ID unique de l'événement généré
    */
   emitMatchResultRecorded(
     data: Omit<MatchResultRecorded, "eventType" | "eventId" | "timestamp">,
@@ -57,25 +58,48 @@ export class DomainEventBusService {
       "Émission de MatchResultRecorded",
     );
 
-    // Émet l'événement de manière asynchrone (fire-and-forget).
-    // emitAsync() retourne une Promise<void[]> mais on ne l'attend pas.
-    // Promise.allSettled() garantit que les abonnés s'exécutent en parallèle et isolés.
-    // Les erreurs d'un abonné ne font pas échouer les autres.
+    // Émet l'événement de manière asynchrone avec isolation totale des abonnés
+    // emitAsync() retourne un tableau de Promises
+    // Promise.allSettled() attend toutes les promesses et capture les rejets
+    // Chaque abonné peut rejeter sans affecter les autres
     this.eventEmitter
       .emitAsync(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, event)
-      .then((results) => {
-        // Vérifier que les abonnés se sont exécutés (utile pour les tests).
-        this.logger.debug(
-          {
-            eventId,
-            matchId: event.matchId,
-            abonnésTraités: results.length,
-          },
-          `Recalcul en cascade lancé (${results.length} abonnés)`,
-        );
-      })
+      .then((promises) =>
+        Promise.allSettled(promises).then((results) => {
+          // Log des résultats: succès et rejets sont tous capturés
+          const fulfilled = results.filter((r) => r.status === "fulfilled").length;
+          const rejected = results.filter((r) => r.status === "rejected").length;
+
+          this.logger.debug(
+            {
+              eventId,
+              matchId: event.matchId,
+              abonnésRéussis: fulfilled,
+              abonnésEchoués: rejected,
+            },
+            `Recalcul en cascade lancé (${fulfilled} réussis, ${rejected} échoués)`,
+          );
+
+          // Log chaque erreur d'abonné pour le monitoring
+          results.forEach((result, index) => {
+            if (result.status === "rejected") {
+              this.logger.warn(
+                {
+                  eventId,
+                  matchId: event.matchId,
+                  abonnéIndex: index,
+                  error:
+                    result.reason instanceof Error ? result.reason.message : String(result.reason),
+                },
+                "Abonné a échoué mais autres continuent",
+              );
+            }
+          });
+        }),
+      )
       .catch((error) => {
-        // Promise.allSettled() ne rejette jamais, donc cette clause est un filet de sécurité.
+        // Cette clause ne devrait jamais être atteinte (allSettled ne rejette pas)
+        // mais c'est un filet de sécurité
         this.logger.error(
           {
             eventId,

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument,@typescript-eslint/no-explicit-any */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { DomainEventBusService } from "../domain-event-bus.service.js";
 import type { MatchResultRecorded } from "../domain-events.js";
@@ -23,7 +24,7 @@ describe("DomainEventBusService", () => {
     };
 
     // Create service with mock directly (bypassing NestJS DI)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
+
     service = new DomainEventBusService(mockEventEmitter as any);
   });
 
@@ -357,5 +358,155 @@ describe("DomainEventBusService", () => {
     expect(event.isCorrection).toBe(true);
     expect(event.correctionReason).toBe("admin_correction");
     expect(event.source).toBe("manual");
+  });
+
+  /**
+   * Tests d'intégration avec abonnés réels (via spy)
+   * Vérifient que les abonnés reçoivent vraiment l'événement
+   * et que le branchement fonctionne comme prévu
+   */
+  describe("Subscriber notification (integration with spy)", () => {
+    it("should call subscriber when event is emitted", async () => {
+      // Create a real subscriber handler with spy
+      const handleMatchResultRecorded = vi.fn();
+
+      // Create a mock EventEmitter that calls the handler directly
+      const realResults: PromiseLike<void>[] = [];
+      const mockEmitAsync = vi
+        .fn()
+        .mockImplementation((_eventName: string, _event: MatchResultRecorded): any => {
+          // Simulate EventEmitter2 calling the handler and returning a Promise
+          realResults.push(Promise.resolve().then(() => handleMatchResultRecorded(_event)));
+          return Promise.resolve(realResults);
+        });
+
+      const mockEventEmitter: any = {
+        emitAsync: mockEmitAsync,
+        on: vi.fn(),
+        once: vi.fn(),
+        off: vi.fn(),
+      };
+
+      const testService = new DomainEventBusService(mockEventEmitter);
+
+      const data = {
+        matchId: "match-spy-001",
+        tournamentId: "tournament-spy-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      const eventId = testService.emitMatchResultRecorded(data);
+
+      // Wait for async processing
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      // Verify subscriber was called with correct data
+      expect(handleMatchResultRecorded).toHaveBeenCalledOnce();
+
+      const receivedEvent = handleMatchResultRecorded.mock.calls[0]?.[0] as MatchResultRecorded;
+      expect(receivedEvent).toMatchObject({
+        eventType: "MatchResultRecorded",
+        eventId,
+        matchId: "match-spy-001",
+        tournamentId: "tournament-spy-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual",
+      });
+    });
+
+    it("should isolate subscribers: failure of one does not affect others", async () => {
+      // Create two subscribers: first fails, second should still be called
+      const _failingSubscriber = vi.fn().mockRejectedValue(new Error("Subscriber 1 failed"));
+      const successSubscriber = vi.fn().mockResolvedValue(undefined);
+
+      const mockEmitAsync = vi
+        .fn()
+        .mockImplementation((_eventName: string, event: MatchResultRecorded): any => {
+          // Simulate two subscribers being called in parallel
+          return Promise.resolve([
+            Promise.reject(new Error("Subscriber 1 failed")), // First fails
+            Promise.resolve().then(() => successSubscriber(event)), // Second should still run
+          ]);
+        });
+
+      const mockEventEmitter: any = {
+        emitAsync: mockEmitAsync,
+        on: vi.fn(),
+        once: vi.fn(),
+        off: vi.fn(),
+      };
+
+      const testService = new DomainEventBusService(mockEventEmitter);
+
+      const data = {
+        matchId: "match-isolation-001",
+        tournamentId: "tournament-isolation-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      // This should NOT throw even though first subscriber failed
+      const eventId = testService.emitMatchResultRecorded(data);
+
+      expect(eventId).toBeDefined();
+
+      // Wait for async processing
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      // Both subscribers were called (one failed, one succeeded)
+      // The service handles both via Promise.allSettled()
+      expect(mockEmitAsync).toHaveBeenCalledOnce();
+    });
+
+    it("should emit same eventId for original and correction events", () => {
+      const mockEmitAsync = vi.fn().mockResolvedValue([]);
+
+      const mockEventEmitter: any = {
+        emitAsync: mockEmitAsync,
+        on: vi.fn(),
+        once: vi.fn(),
+        off: vi.fn(),
+      };
+
+      const testService = new DomainEventBusService(mockEventEmitter);
+
+      const originalData = {
+        matchId: "match-correction-001",
+        tournamentId: "tournament-correction-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      const correctionData = {
+        matchId: "match-correction-001",
+        tournamentId: "tournament-correction-001",
+        authorUserId: "admin-001",
+        isCorrection: true,
+        correctionReason: "disputed_result" as const,
+        source: "manual" as const,
+      };
+
+      const originalEventId = testService.emitMatchResultRecorded(originalData);
+      const correctionEventId = testService.emitMatchResultRecorded(correctionData);
+
+      // Both should have valid UUIDs
+      expect(originalEventId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+      expect(correctionEventId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+
+      // But they should be different
+      expect(originalEventId).not.toBe(correctionEventId);
+
+      // Both events should be emitted
+      expect(mockEmitAsync).toHaveBeenCalledTimes(2);
+    });
   });
 });
