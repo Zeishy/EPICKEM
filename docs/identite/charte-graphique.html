@@ -18,7 +18,7 @@
         --fg: #121418;
         --fg-muted: #50555e;
         --fg-subtle: #62676f;
-        --border: #858a93;
+        --border: #7d828b;
         --hairline: #e3e5e9;
         --primary: #1b3f7a;
         --primary-hover: #15325f;
@@ -51,10 +51,10 @@
         --space-5: 24px;
         --space-6: 40px;
         --space-7: 56px;
-        --radius-sm: 6px;
-        --radius-md: 10px;
-        --radius-lg: 12px;
-        --radius-xl: 16px;
+        --radius-control: 10px;
+        --radius-choice: 12px;
+        --radius-panel: 16px;
+        --radius-chip: 6px;
         --radius-full: 9999px;
         --font-sans: Archivo, system-ui, sans-serif;
       }
@@ -107,7 +107,12 @@
         margin: 0 0 8px;
       }
       .readme h1 {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
       }
       .readme h2 {
         font-size: 24px;
@@ -307,7 +312,7 @@
             <!-- blocks: primary slab 240×320 (space-7 multiples), fg block 128×200, fg-muted block 128×104, success 56×56 (space-7) -->
             <!-- arrangement: one tall slab bleeding top and bottom with satellites to the right, like a scoreboard column -->
             <!-- pattern: distinctive numerals face → one oversized numeral “2” in Archivo 800 at 115 % width, clipped by the primary slab — the score is the hero -->
-            <!-- steps and radii: gaps space-4 (16), radius-xl (16) on the satellites, the slab square because it bleeds -->
+            <!-- steps and radii: gaps space-4 (16), radius-panel (16) on the satellites, the slab square because it bleeds -->
             <defs>
               <clipPath id="slab"><rect x="560" y="0" width="240" height="320" /></clipPath>
             </defs>
@@ -390,73 +395,76 @@
             <tr>
               <th>Token</th>
               <th>Clair</th>
-              <th>Contraste sur surface</th>
+              <th>Contraste minimal</th>
               <th>Sombre</th>
-              <th>Contraste sur surface</th>
+              <th>Contraste minimal</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>fg</code></td>
               <td>#121418</td>
-              <td>18,4:1</td>
+              <td>15,4:1</td>
               <td>#F2F3F5</td>
-              <td>17,3:1</td>
+              <td>14,4:1</td>
             </tr>
             <tr>
               <td><code>fg-muted</code></td>
               <td>#50555E</td>
-              <td>7,5:1</td>
+              <td>6,3:1</td>
               <td>#A3A7AE</td>
-              <td>7,9:1</td>
+              <td>6,6:1</td>
             </tr>
             <tr>
               <td><code>fg-subtle</code></td>
               <td>#62676F</td>
-              <td>5,7:1</td>
+              <td>4,8:1</td>
               <td>#868B93</td>
-              <td>5,6:1</td>
+              <td>4,7:1</td>
             </tr>
             <tr>
               <td><code>border</code></td>
-              <td>#858A93</td>
-              <td>3,5:1</td>
+              <td>#7D828B</td>
+              <td>3,2:1</td>
               <td>#6F747C</td>
-              <td>4,1:1</td>
+              <td>3,4:1</td>
             </tr>
             <tr>
               <td><code>primary</code></td>
               <td>#1B3F7A</td>
-              <td>10,3:1</td>
+              <td>8,6:1</td>
               <td>#8EC5FF</td>
-              <td>10,6:1</td>
+              <td>8,8:1</td>
             </tr>
             <tr>
               <td><code>primary-hover</code></td>
               <td>#15325F</td>
-              <td>12,7:1</td>
+              <td>10,6:1</td>
               <td>#B3D8FF</td>
-              <td>13,0:1</td>
+              <td>10,8:1</td>
             </tr>
             <tr>
               <td><code>success</code></td>
               <td>#2F6B3A</td>
-              <td>6,4:1</td>
+              <td>5,4:1</td>
               <td>#86D494</td>
-              <td>10,8:1</td>
+              <td>9,0:1</td>
             </tr>
             <tr>
               <td><code>danger</code></td>
               <td>#A3261E</td>
-              <td>7,4:1</td>
+              <td>6,2:1</td>
               <td>#FF8A7A</td>
-              <td>8,4:1</td>
+              <td>7,0:1</td>
             </tr>
           </tbody>
         </table>
         <p>
-          <code>border</code> sert aux contours de contrôles et doit rester ≥ 3:1.
-          <code>hairline</code> est décoratif et ne délimite jamais un contrôle.
+          Le contraste minimal est le plus faible des trois fonds <code>surface</code>,
+          <code>surface-muted</code> et <code>surface-raised</code> : un contrôle reste lisible même
+          posé sur une ligne survolée. <code>border</code> sert aux contours de contrôles et reste ≥
+          3:1 sur ces trois fonds (WCAG 1.4.11). <code>hairline</code> est décoratif et ne délimite
+          jamais un contrôle.
         </p>
         <h2>Typographie</h2>
         <p>
@@ -481,10 +489,13 @@
         </ul>
         <h2>Espacement et formes</h2>
         <p>
-          Base de 4 px (<code>space-1</code> à <code>space-7</code>). Rayons :
-          <code>radius-md</code> pour les contrôles, <code>radius-lg</code> pour les choix pleine
-          largeur, <code>radius-xl</code> pour le panneau unique d’une zone. Zones tactiles d’au
-          moins 44 px (48 dp sur Android).
+          Base de 4 px (<code>space-1</code> à <code>space-7</code>). Rayons, mêmes noms dans
+          <code>tokens.json</code>, <code>tokens.css</code> et <code>theme.ts</code> :
+          <code>radius-control</code> (10 px) pour les contrôles, <code>radius-choice</code> (12 px)
+          pour les choix pleine largeur, <code>radius-panel</code> (16 px) pour le panneau unique
+          d’une zone, <code>radius-chip</code> (6 px) pour les pastilles,
+          <code>radius-full</code> pour les barres et avatars. Zones tactiles d’au moins 44 px (48
+          dp sur Android).
         </p>
         <h2>Mise en page</h2>
         <ul>
@@ -631,11 +642,12 @@
             </tr>
             <tr>
               <th scope="row"><code>border</code></th>
-              <td><span class="sw" style="background: #858a93"></span>#858A93</td>
+              <td><span class="sw" style="background: #7d828b"></span>#7D828B</td>
               <td><span class="sw" style="background: #6f747c"></span>#6F747C</td>
               <td>
-                Contour des contrôles (choix, stepper, bouton secondaire) et part restante des
-                barres. ≥ 3:1 sur surface.
+                Contour des contrôles (choix, stepper, bouton secondaire, champ) et part restante
+                des barres. ≥ 3:1 sur surface, surface-muted et surface-raised, dans les deux
+                thèmes.
               </td>
             </tr>
             <tr>
@@ -708,15 +720,18 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><code>score</code><br /><span class="m">150px, 700</span></th>
+              <th scope="row">
+                <code>score</code><br /><span class="m">150px / 0.9, 700, -0.02em</span>
+              </th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(150px, 64px);
                     font-weight: 700;
-                    line-height: 1.1;
-                    font-stretch: 115%;
+                    line-height: 0.9;
                     letter-spacing: -0.02em;
+                    font-stretch: 115%;
                     font-variant-numeric: tabular-nums;
                   "
                   >2</span
@@ -725,15 +740,18 @@
               <td class="m">Score du dashboard LAN. Largeur 115 %, chiffres tabulaires.</td>
             </tr>
             <tr>
-              <th scope="row"><code>screen-title</code><br /><span class="m">88px, 700</span></th>
+              <th scope="row">
+                <code>screen-title</code><br /><span class="m">88px / 1, 700, -0.02em</span>
+              </th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(88px, 64px);
                     font-weight: 700;
-                    line-height: 1.1;
-                    font-stretch: 115%;
+                    line-height: 1;
                     letter-spacing: -0.02em;
+                    font-stretch: 115%;
                     font-variant-numeric: tabular-nums;
                   "
                   >Nébula</span
@@ -742,15 +760,18 @@
               <td class="m">Noms d’équipes sur grand écran. Largeur 115 %.</td>
             </tr>
             <tr>
-              <th scope="row"><code>title</code><br /><span class="m">34px, 700</span></th>
+              <th scope="row">
+                <code>title</code><br /><span class="m">34px / 1.05, 700, -0.02em</span>
+              </th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(34px, 64px);
                     font-weight: 700;
-                    line-height: 1.1;
-                    font-stretch: 115%;
+                    line-height: 1.05;
                     letter-spacing: -0.02em;
+                    font-stretch: 115%;
                     font-variant-numeric: tabular-nums;
                   "
                   >Qui gagne ?</span
@@ -759,15 +780,18 @@
               <td class="m">Titre d’écran mobile et web. Largeur 115 %.</td>
             </tr>
             <tr>
-              <th scope="row"><code>subtitle</code><br /><span class="m">20px, 700</span></th>
+              <th scope="row">
+                <code>subtitle</code><br /><span class="m">20px / 1.3, 700, -0.01em</span>
+              </th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(20px, 64px);
                     font-weight: 700;
-                    line-height: 1.1;
+                    line-height: 1.3;
+                    letter-spacing: -0.01em;
                     font-stretch: 115%;
-                    letter-spacing: -0.02em;
                     font-variant-numeric: tabular-nums;
                   "
                   >Classement des pronostiqueurs</span
@@ -776,13 +800,15 @@
               <td class="m">Titre de section.</td>
             </tr>
             <tr>
-              <th scope="row"><code>body</code><br /><span class="m">16px, 400</span></th>
+              <th scope="row"><code>body</code><br /><span class="m">16px / 24px, 400</span></th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(16px, 64px);
                     font-weight: 400;
-                    line-height: 1.1;
+                    line-height: 24px;
+                    letter-spacing: normal;
                     font-variant-numeric: tabular-nums;
                   "
                   >Fermeture au coup d’envoi, sur l’horloge du serveur.</span
@@ -791,13 +817,17 @@
               <td class="m">Texte courant.</td>
             </tr>
             <tr>
-              <th scope="row"><code>body-strong</code><br /><span class="m">16px, 600</span></th>
+              <th scope="row">
+                <code>body-strong</code><br /><span class="m">16px / 24px, 600</span>
+              </th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(16px, 64px);
                     font-weight: 600;
-                    line-height: 1.1;
+                    line-height: 24px;
+                    letter-spacing: normal;
                     font-variant-numeric: tabular-nums;
                   "
                   >lunaire, 1 240 points</span
@@ -806,13 +836,15 @@
               <td class="m">Noms, valeurs mises en avant.</td>
             </tr>
             <tr>
-              <th scope="row"><code>small</code><br /><span class="m">14px, 400</span></th>
+              <th scope="row"><code>small</code><br /><span class="m">14px / 21px, 400</span></th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(14px, 64px);
                     font-weight: 400;
-                    line-height: 1.1;
+                    line-height: 21px;
+                    letter-spacing: normal;
                     font-variant-numeric: tabular-nums;
                   "
                   >58 % du public voit Comète gagner</span
@@ -821,13 +853,15 @@
               <td class="m">Métadonnées, aides.</td>
             </tr>
             <tr>
-              <th scope="row"><code>caption</code><br /><span class="m">13px, 400</span></th>
+              <th scope="row"><code>caption</code><br /><span class="m">13px / 18px, 400</span></th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(13px, 64px);
                     font-weight: 400;
-                    line-height: 1.1;
+                    line-height: 18px;
+                    letter-spacing: normal;
                     font-variant-numeric: tabular-nums;
                   "
                   >Open d’hiver 2027, BO3</span
@@ -836,13 +870,15 @@
               <td class="m">Légendes, sous-titres d’en-tête.</td>
             </tr>
             <tr>
-              <th scope="row"><code>button</code><br /><span class="m">15px, 700</span></th>
+              <th scope="row"><code>button</code><br /><span class="m">15px / 20px, 700</span></th>
               <td>
                 <span
                   style="
+                    display: block;
                     font-size: min(15px, 64px);
                     font-weight: 700;
-                    line-height: 1.1;
+                    line-height: 20px;
+                    letter-spacing: normal;
                     font-variant-numeric: tabular-nums;
                   "
                   >Valider mon pronostic</span
@@ -922,28 +958,28 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><code>radius-sm</code></th>
-              <td>6px</td>
-              <td><span class="rad" style="border-radius: 6px"></span></td>
-              <td class="m">Pastilles de couleur, petits indicateurs.</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>radius-md</code></th>
+              <th scope="row"><code>radius-control</code></th>
               <td>10px</td>
               <td><span class="rad" style="border-radius: 10px"></span></td>
               <td class="m">Boutons, steppers, champs.</td>
             </tr>
             <tr>
-              <th scope="row"><code>radius-lg</code></th>
+              <th scope="row"><code>radius-choice</code></th>
               <td>12px</td>
               <td><span class="rad" style="border-radius: 12px"></span></td>
               <td class="m">Choix d’équipe, boutons pleine largeur.</td>
             </tr>
             <tr>
-              <th scope="row"><code>radius-xl</code></th>
+              <th scope="row"><code>radius-panel</code></th>
               <td>16px</td>
               <td><span class="rad" style="border-radius: 16px"></span></td>
               <td class="m">Panneau du dashboard (une seule surface par zone).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>radius-chip</code></th>
+              <td>6px</td>
+              <td><span class="rad" style="border-radius: 6px"></span></td>
+              <td class="m">Pastilles de couleur, petits indicateurs.</td>
             </tr>
             <tr>
               <th scope="row"><code>radius-full</code></th>
@@ -962,9 +998,9 @@
           <p>
             Trois niveaux : principal (<code>primary</code>), secondaire (<code>surface-muted</code>
             + contour <code>border</code>), texte. Un seul bouton principal par écran. Hauteur
-            minimale 44 px, rayon <code>radius-md</code>, libellé en style <code>button</code>, en
-            casse de phrase, qui dit l’action (« Valider mon pronostic », pas « OK »). Pleine
-            largeur en bas d’écran mobile, hauteur 52 px, rayon <code>radius-lg</code>.
+            minimale 44 px, rayon <code>radius-control</code>, libellé en style <code>button</code>,
+            en casse de phrase, qui dit l’action (« Valider mon pronostic », pas « OK »). Pleine
+            largeur en bas d’écran mobile, hauteur 52 px, rayon <code>radius-choice</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -979,7 +1015,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: none;
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--primary);
                   color: var(--on-primary);
                   font-size: 15px;
@@ -993,7 +1029,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--surface-muted);
                   color: var(--fg);
                   font-size: 15px;
@@ -1028,7 +1064,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: none;
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--primary);
                   color: var(--on-primary);
                   font-size: 15px;
@@ -1042,7 +1078,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--surface-muted);
                   color: var(--fg);
                   font-size: 15px;
@@ -1074,10 +1110,10 @@
         <div class="guide">
           <p>
             Un champ de saisie : libellé au-dessus (14 px, 600), champ de 44 px, rayon
-            <code>radius-md</code>, contour 1 px <code>border</code>, texte 16 px (évite le zoom
-            automatique sur mobile). Une aide éventuelle dessous en <code>fg-muted</code>, liée par
-            <code>aria-describedby</code>. Obligatoire : un astérisque dans le libellé, expliqué une
-            fois en tête de formulaire.
+            <code>radius-control</code>, contour 1 px <code>border</code>, texte 16 px (évite le
+            zoom automatique sur mobile). Une aide éventuelle dessous en <code>fg-muted</code>, liée
+            par <code>aria-describedby</code>. Obligatoire : un astérisque dans le libellé, expliqué
+            une fois en tête de formulaire.
           </p>
           <p>
             Erreur : contour 2 px <code>danger</code>, <code>aria-invalid="true"</code>, message
@@ -1099,13 +1135,13 @@
             >
               <div>
                 <label
-                  for="f1"
+                  for="f1-clair"
                   style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Pseudo en jeu *</label
                 ><input
-                  id="f1"
+                  id="f1-clair"
                   value="mira"
-                  aria-describedby="f1-aide"
+                  aria-describedby="f1-aide-clair"
                   style="
                     width: 100%;
                     box-sizing: border-box;
@@ -1113,25 +1149,28 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                   "
                 />
-                <p id="f1-aide" style="margin: 6px 0 0; font-size: 13px; color: var(--fg-muted)">
+                <p
+                  id="f1-aide-clair"
+                  style="margin: 6px 0 0; font-size: 13px; color: var(--fg-muted)"
+                >
                   Tel qu’il apparaît dans le jeu.
                 </p>
               </div>
               <div>
                 <label
-                  for="f2"
+                  for="f2-clair"
                   style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Places *</label
                 ><input
-                  id="f2"
+                  id="f2-clair"
                   value="0"
                   aria-invalid="true"
-                  aria-describedby="f2-err"
+                  aria-describedby="f2-err-clair"
                   style="
                     width: 100%;
                     box-sizing: border-box;
@@ -1139,14 +1178,14 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                     border: 2px solid var(--danger);
                   "
                 />
                 <p
-                  id="f2-err"
+                  id="f2-err-clair"
                   style="
                     margin: 6px 0 0;
                     display: flex;
@@ -1187,13 +1226,13 @@
             >
               <div>
                 <label
-                  for="f1"
+                  for="f1-sombre"
                   style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Pseudo en jeu *</label
                 ><input
-                  id="f1"
+                  id="f1-sombre"
                   value="mira"
-                  aria-describedby="f1-aide"
+                  aria-describedby="f1-aide-sombre"
                   style="
                     width: 100%;
                     box-sizing: border-box;
@@ -1201,25 +1240,28 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                   "
                 />
-                <p id="f1-aide" style="margin: 6px 0 0; font-size: 13px; color: var(--fg-muted)">
+                <p
+                  id="f1-aide-sombre"
+                  style="margin: 6px 0 0; font-size: 13px; color: var(--fg-muted)"
+                >
                   Tel qu’il apparaît dans le jeu.
                 </p>
               </div>
               <div>
                 <label
-                  for="f2"
+                  for="f2-sombre"
                   style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Places *</label
                 ><input
-                  id="f2"
+                  id="f2-sombre"
                   value="0"
                   aria-invalid="true"
-                  aria-describedby="f2-err"
+                  aria-describedby="f2-err-sombre"
                   style="
                     width: 100%;
                     box-sizing: border-box;
@@ -1227,14 +1269,14 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                     border: 2px solid var(--danger);
                   "
                 />
                 <p
-                  id="f2-err"
+                  id="f2-err-sombre"
                   style="
                     margin: 6px 0 0;
                     display: flex;
@@ -1269,7 +1311,7 @@
         <div class="guide">
           <p>
             Un choix dans une liste : même gabarit que Field (44 px, contour <code>border</code>,
-            rayon <code>radius-md</code>), valeur courante à gauche, chevron en
+            rayon <code>radius-control</code>), valeur courante à gauche, chevron en
             <code>fg-muted</code> à droite. Ouvre une liste (<code>role="listbox"</code>) navigable
             aux flèches, Entrée pour choisir, Échap pour fermer sans changer. Au-delà d’une dizaine
             d’options, ajouter une recherche. Pour 2 à 4 options visibles d’un coup, préférer
@@ -1281,14 +1323,14 @@
             <span class="lbl">Clair</span>
             <div style="padding: 24px; max-width: 420px">
               <span
-                id="s1l"
+                id="s1l-clair"
                 style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                 >Jeu *</span
               ><button
                 type="button"
                 aria-haspopup="listbox"
-                aria-labelledby="s1l s1"
-                id="s1"
+                aria-labelledby="s1l-clair s1-clair"
+                id="s1-clair"
                 style="
                   width: 100%;
                   box-sizing: border-box;
@@ -1296,7 +1338,7 @@
                   padding: 0 12px;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   color: var(--fg);
                   font-size: 16px;
                   display: flex;
@@ -1325,14 +1367,14 @@
             <span class="lbl">Sombre</span>
             <div style="padding: 24px; max-width: 420px">
               <span
-                id="s1l"
+                id="s1l-sombre"
                 style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                 >Jeu *</span
               ><button
                 type="button"
                 aria-haspopup="listbox"
-                aria-labelledby="s1l s1"
-                id="s1"
+                aria-labelledby="s1l-sombre s1-sombre"
+                id="s1-sombre"
                 style="
                   width: 100%;
                   box-sizing: border-box;
@@ -1340,7 +1382,7 @@
                   padding: 0 12px;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   color: var(--fg);
                   font-size: 16px;
                   display: flex;
@@ -1373,15 +1415,18 @@
           <p>
             2 à 4 options exclusives, toutes visibles : lieu, visibilité, format, et la bascule
             Arbre / Liste par tour. Piste <code>surface-muted</code> au rayon
-            <code>radius-md</code>, options de 40 px ; l’option choisie passe sur
+            <code>radius-control</code>, options de 40 px ; l’option choisie passe sur
             <code>surface</code> avec un contour intérieur <code>border</code>, en 700 et
             <code>fg</code>, les autres en <code>fg-muted</code>.
           </p>
           <p>
             Sémantique de groupe radio (<code>role="radiogroup"</code>, <code>aria-checked</code>) :
             Tab entre dans le groupe sur l’option choisie, les flèches gauche et droite changent le
-            choix. Quand chaque option change la vue (Arbre / Liste), on utilise des onglets
-            (<code>role="tablist"</code>) avec le même dessin.
+            choix. Quand chaque option mène à une autre vue (Arbre / Liste par tour), ce n’est pas
+            un choix de formulaire : on utilise des liens dans un <code>&lt;nav&gt;</code> nommé par
+            son libellé visible (<code>aria-labelledby</code>), la vue courante portant
+            <code>aria-current="page"</code>, avec le même dessin. Un seul arrêt de tabulation par
+            lien, pas de flèches.
           </p>
         </div>
         <div class="demo-pair">
@@ -1408,7 +1453,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -1472,60 +1517,55 @@
                 </div>
               </div>
               <div>
-                <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
+                <span
+                  id="vue-l-clair"
+                  style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Affichage de l’arbre</span
                 >
-                <div
-                  role="radiogroup"
-                  aria-label="Affichage de l’arbre"
+                <nav
+                  aria-labelledby="vue-l-clair"
                   style="
-                    display: flex;
+                    display: inline-flex;
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="true"
-                    tabindex="0"
+                  <a
+                    href="#"
+                    aria-current="page"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: var(--surface);
                       box-shadow: inset 0 0 0 1px var(--border);
                       color: var(--fg);
                       font-size: 15px;
                       font-weight: 700;
+                      text-decoration: none;
                     "
-                  >
-                    Arbre</button
-                  ><button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    tabindex="-1"
+                    >Arbre</a
+                  ><a
+                    href="#"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: transparent;
-                      box-shadow: none;
                       color: var(--fg-muted);
                       font-size: 15px;
                       font-weight: 500;
+                      text-decoration: none;
                     "
+                    >Liste par tour</a
                   >
-                    Liste par tour
-                  </button>
-                </div>
+                </nav>
               </div>
             </div>
           </div>
@@ -1552,7 +1592,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -1616,60 +1656,55 @@
                 </div>
               </div>
               <div>
-                <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
+                <span
+                  id="vue-l-sombre"
+                  style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
                   >Affichage de l’arbre</span
                 >
-                <div
-                  role="radiogroup"
-                  aria-label="Affichage de l’arbre"
+                <nav
+                  aria-labelledby="vue-l-sombre"
                   style="
-                    display: flex;
+                    display: inline-flex;
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="true"
-                    tabindex="0"
+                  <a
+                    href="#"
+                    aria-current="page"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: var(--surface);
                       box-shadow: inset 0 0 0 1px var(--border);
                       color: var(--fg);
                       font-size: 15px;
                       font-weight: 700;
+                      text-decoration: none;
                     "
-                  >
-                    Arbre</button
-                  ><button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    tabindex="-1"
+                    >Arbre</a
+                  ><a
+                    href="#"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: transparent;
-                      box-shadow: none;
                       color: var(--fg-muted);
                       font-size: 15px;
                       font-weight: 500;
+                      text-decoration: none;
                     "
+                    >Liste par tour</a
                   >
-                    Liste par tour
-                  </button>
-                </div>
+                </nav>
               </div>
             </div>
           </div>
@@ -1698,10 +1733,10 @@
             >
               <input
                 type="checkbox"
-                id="c1"
+                id="c1-clair"
                 checked
                 style="width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--primary)"
-              /><label for="c1" style="font-size: 14px"
+              /><label for="c1-clair" style="font-size: 14px"
                 >J’ai lu le
                 <a href="#" style="color: var(--primary)">règlement du tournoi</a>.</label
               >
@@ -1720,10 +1755,10 @@
             >
               <input
                 type="checkbox"
-                id="c1"
+                id="c1-sombre"
                 checked
                 style="width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--primary)"
-              /><label for="c1" style="font-size: 14px"
+              /><label for="c1-sombre" style="font-size: 14px"
                 >J’ai lu le
                 <a href="#" style="color: var(--primary)">règlement du tournoi</a>.</label
               >
@@ -2315,7 +2350,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2337,7 +2372,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 2px solid var(--primary);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2395,7 +2430,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2417,7 +2452,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 2px solid var(--primary);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2486,7 +2521,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2518,7 +2553,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2552,7 +2587,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2584,7 +2619,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2631,7 +2666,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2663,7 +2698,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2697,7 +2732,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2729,7 +2764,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2789,7 +2824,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 2px solid var(--primary);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2830,7 +2865,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2861,7 +2896,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 2px solid var(--primary);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2902,7 +2937,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2921,11 +2956,12 @@
           <p>
             Une question de Pick’em : intitulé (17 px, 700), puis barème et heure de fermeture en 13
             px <code>fg-muted</code>, puis la réponse avec le contrôle adapté au modèle : oui / non
-            en deux choix (<code>role="radiogroup"</code>, même dessin que TeamChoice), « le plus
-            choisi » ou « le meilleur » en Select, un nombre en ScoreStepper. Répondue : Verdict en
-            <code>success</code> avec la réponse. Annulée faute de données : une phrase en
-            <code>fg-muted</code> qui dit pourquoi et que personne ne perd de points. Les questions
-            se suivent, séparées par un filet <code>hairline</code>.
+            en deux choix (<code>role="radiogroup"</code>, <code>tabindex="0"</code> sur l’option
+            cochée et <code>-1</code> sur l’autre, flèches pour changer ; même dessin que
+            TeamChoice), « le plus choisi » ou « le meilleur » en Select, un nombre en ScoreStepper.
+            Répondue : Verdict en <code>success</code> avec la réponse. Annulée faute de données :
+            une phrase en <code>fg-muted</code> qui dit pourquoi et que personne ne perd de points.
+            Les questions se suivent, séparées par un filet <code>hairline</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -2934,9 +2970,9 @@
             <div style="padding: 24px; max-width: 360px">
               <section style="display: flex; flex-direction: column; gap: 10px">
                 <div style="display: flex; flex-direction: column; gap: 2px">
-                  <h2 style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">
+                  <h5 style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">
                     Y aura-t-il un 3-0 en finale ?
-                  </h2>
+                  </h5>
                   <span style="font-size: 13px; color: var(--fg-muted)"
                     >15 points, fermeture au début de la finale</span
                   >
@@ -2949,6 +2985,7 @@
                   <button
                     type="button"
                     role="radio"
+                    tabindex="-1"
                     aria-checked="false"
                     style="
                       flex: 1;
@@ -2959,7 +2996,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--fg);
                       font-size: 16px;
                       font-weight: 700;
@@ -2969,6 +3006,7 @@
                   ><button
                     type="button"
                     role="radio"
+                    tabindex="0"
                     aria-checked="true"
                     style="
                       flex: 1;
@@ -2979,7 +3017,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 2px solid var(--primary);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--primary);
                       font-size: 16px;
                       font-weight: 700;
@@ -3008,9 +3046,9 @@
             <div style="padding: 24px; max-width: 360px">
               <section style="display: flex; flex-direction: column; gap: 10px">
                 <div style="display: flex; flex-direction: column; gap: 2px">
-                  <h2 style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">
+                  <h5 style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">
                     Y aura-t-il un 3-0 en finale ?
-                  </h2>
+                  </h5>
                   <span style="font-size: 13px; color: var(--fg-muted)"
                     >15 points, fermeture au début de la finale</span
                   >
@@ -3023,6 +3061,7 @@
                   <button
                     type="button"
                     role="radio"
+                    tabindex="-1"
                     aria-checked="false"
                     style="
                       flex: 1;
@@ -3033,7 +3072,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--fg);
                       font-size: 16px;
                       font-weight: 700;
@@ -3043,6 +3082,7 @@
                   ><button
                     type="button"
                     role="radio"
+                    tabindex="0"
                     aria-checked="true"
                     style="
                       flex: 1;
@@ -3053,7 +3093,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 2px solid var(--primary);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--primary);
                       font-size: 16px;
                       font-weight: 700;
@@ -3369,8 +3409,8 @@
             Classement des pronostiqueurs : une liste ordonnée (<code>&lt;ol&gt;</code>), une ligne
             par joueur, sans séparateurs. Rang en <code>fg-subtle</code>, pseudo, points alignés à
             droite en chiffres tabulaires. Posée sur une seule surface <code>surface-muted</code> au
-            rayon <code>radius-xl</code> quand elle occupe une zone à part (dashboard) ; directement
-            sur le fond sinon. Ta propre ligne passe sur <code>surface-raised</code>.
+            rayon <code>radius-panel</code> quand elle occupe une zone à part (dashboard) ;
+            directement sur le fond sinon. Ta propre ligne passe sur <code>surface-raised</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -3380,11 +3420,11 @@
               <div
                 style="
                   background: var(--surface-muted);
-                  border-radius: var(--radius-xl);
+                  border-radius: var(--radius-panel);
                   padding: 20px 24px;
                 "
               >
-                <h2
+                <h5
                   style="
                     margin: 0 0 8px;
                     font-size: 20px;
@@ -3393,7 +3433,7 @@
                   "
                 >
                   Classement
-                </h2>
+                </h5>
                 <ol style="margin: 0; padding: 0; list-style: none; font-size: 16px">
                   <li
                     style="
@@ -3453,11 +3493,11 @@
               <div
                 style="
                   background: var(--surface-muted);
-                  border-radius: var(--radius-xl);
+                  border-radius: var(--radius-panel);
                   padding: 20px 24px;
                 "
               >
-                <h2
+                <h5
                   style="
                     margin: 0 0 8px;
                     font-size: 20px;
@@ -3466,7 +3506,7 @@
                   "
                 >
                   Classement
-                </h2>
+                </h5>
                 <ol style="margin: 0; padding: 0; list-style: none; font-size: 16px">
                   <li
                     style="
@@ -3536,7 +3576,7 @@
           <div class="demo" data-theme="light">
             <span class="lbl">Clair</span>
             <div style="padding: 24px; max-width: 360px">
-              <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Effectif</h2>
+              <h5 style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Effectif</h5>
               <ul style="margin: 0; padding: 0; list-style: none">
                 <li
                   style="
@@ -3658,7 +3698,7 @@
           <div class="demo" data-theme="dark">
             <span class="lbl">Sombre</span>
             <div style="padding: 24px; max-width: 360px">
-              <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Effectif</h2>
+              <h5 style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Effectif</h5>
               <ul style="margin: 0; padding: 0; list-style: none">
                 <li
                   style="
@@ -3822,7 +3862,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3857,7 +3897,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3899,7 +3939,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3934,7 +3974,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
