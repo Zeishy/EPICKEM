@@ -58,57 +58,45 @@ export class DomainEventBusService {
       "Émission de MatchResultRecorded",
     );
 
-    // Émet l'événement de manière asynchrone avec isolation totale des abonnés
-    // emitAsync() retourne un tableau de Promises
-    // Promise.allSettled() attend toutes les promesses et capture les rejets
-    // Chaque abonné peut rejeter sans affecter les autres
-    this.eventEmitter
-      .emitAsync(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, event)
-      .then((promises) =>
-        Promise.allSettled(promises).then((results) => {
-          // Log des résultats: succès et rejets sont tous capturés
-          const fulfilled = results.filter((r) => r.status === "fulfilled").length;
-          const rejected = results.filter((r) => r.status === "rejected").length;
+    // Émet l'événement de manière asynchrone avec isolation totale des abonnés.
+    // On récupère les listeners directement et on les appelle via Promise.allSettled()
+    // pour garantir que chaque abonné est isolé : un rejet ne fait échouer que cet abonné.
+    // Fire-and-forget : on attend pas le résultat, juste le lancement.
+    void Promise.allSettled(
+      this.eventEmitter
+        .listeners(DOMAIN_EVENTS.MATCH_RESULT_RECORDED)
+        .map((fn) => Promise.resolve(fn(event))),
+    ).then((results) => {
+      const fulfilled = results.filter((r) => r.status === "fulfilled").length;
+      const rejected = results.filter((r) => r.status === "rejected").length;
 
-          this.logger.debug(
+      this.logger.debug(
+        {
+          eventId,
+          matchId: event.matchId,
+          tournamentId: event.tournamentId,
+          abonnésRéussis: fulfilled,
+          abonnésEchoués: rejected,
+        },
+        `Recalcul en cascade : ${fulfilled} réussi(s), ${rejected} échoué(s)`,
+      );
+
+      // Log chaque erreur d'abonné pour la traçabilité
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          this.logger.warn(
             {
               eventId,
               matchId: event.matchId,
-              abonnésRéussis: fulfilled,
-              abonnésEchoués: rejected,
+              tournamentId: event.tournamentId,
+              abonnéIndex: index,
+              error: result.reason instanceof Error ? result.reason.message : String(result.reason),
             },
-            `Recalcul en cascade lancé (${fulfilled} réussis, ${rejected} échoués)`,
+            "Abonné a échoué mais autres continuent (isolation garantie)",
           );
-
-          // Log chaque erreur d'abonné pour le monitoring
-          results.forEach((result, index) => {
-            if (result.status === "rejected") {
-              this.logger.warn(
-                {
-                  eventId,
-                  matchId: event.matchId,
-                  abonnéIndex: index,
-                  error:
-                    result.reason instanceof Error ? result.reason.message : String(result.reason),
-                },
-                "Abonné a échoué mais autres continuent",
-              );
-            }
-          });
-        }),
-      )
-      .catch((error) => {
-        // Cette clause ne devrait jamais être atteinte (allSettled ne rejette pas)
-        // mais c'est un filet de sécurité
-        this.logger.error(
-          {
-            eventId,
-            matchId: event.matchId,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          "Erreur inattendue lors de l'émission",
-        );
+        }
       });
+    });
 
     return eventId;
   }
