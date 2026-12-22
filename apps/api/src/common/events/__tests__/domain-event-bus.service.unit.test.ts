@@ -36,6 +36,14 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Généraux - Structure et Validité", () => {
+    beforeEach(() => {
+      // Reset mock before each test in this block
+      vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
     it("should emit event with minimal required fields", () => {
       const data = {
         matchId: "match-001",
@@ -132,8 +140,14 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Corrections", () => {
-    it("should emit correction event without reason", () => {
+    beforeEach(() => {
       vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
+    it("should emit correction event without reason", () => {
       const data = {
         matchId: "match-002",
         tournamentId: "tournament-002",
@@ -155,7 +169,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should emit correction event with reason", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-003",
         tournamentId: "tournament-003",
@@ -178,7 +191,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should not include correctionReason when isCorrection is false", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-004",
         tournamentId: "tournament-004",
@@ -201,11 +213,17 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Sources Variées", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
     const sources = ["manual", "participant_declaration", "file_import", "startgg_sync"] as const;
 
     for (const source of sources) {
       it(`should emit event with source: ${source}`, () => {
-        vi.clearAllMocks();
         const data = {
           matchId: `match-${source}`,
           tournamentId: `tournament-${source}`,
@@ -228,8 +246,14 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Auteurs Variés", () => {
-    it("should emit event when authorUserId is admin user", () => {
+    beforeEach(() => {
       vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
+    it("should emit event when authorUserId is admin user", () => {
       const data = {
         matchId: "match-005",
         tournamentId: "tournament-005",
@@ -250,7 +274,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should emit event when authorUserId is system user (startgg_sync)", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-006",
         tournamentId: "tournament-006",
@@ -271,7 +294,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should emit event when authorUserId is participant (participant_declaration)", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-007",
         tournamentId: "tournament-007",
@@ -293,8 +315,14 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Combinaisons d'Attributs", () => {
-    it("should handle correction from startgg_sync source", () => {
+    beforeEach(() => {
       vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
+    it("should handle correction from startgg_sync source", () => {
       const data = {
         matchId: "match-008",
         tournamentId: "tournament-008",
@@ -319,7 +347,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should handle file import without correction", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-009",
         tournamentId: "tournament-009",
@@ -343,8 +370,14 @@ describe("DomainEventBusService Unit Tests", () => {
   });
 
   describe("Cas Spécifiques - Isolation et Gestion d'Erreurs", () => {
-    it("should handle multiple subscribers in emitAsync chain", () => {
+    beforeEach(() => {
       vi.clearAllMocks();
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValue([]);
+    });
+
+    it("should handle multiple subscribers in emitAsync chain", () => {
       const data = {
         matchId: "match-010",
         tournamentId: "tournament-010",
@@ -377,7 +410,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should handle subscriber error without throwing to caller", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-011",
         tournamentId: "tournament-011",
@@ -403,7 +435,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should return eventId even if emitAsync is mocked to reject", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-012",
         tournamentId: "tournament-012",
@@ -426,7 +457,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should emit correct event name and data to emitAsync", () => {
-      vi.clearAllMocks();
       const data = {
         matchId: "match-013",
         tournamentId: "tournament-013",
@@ -460,7 +490,6 @@ describe("DomainEventBusService Unit Tests", () => {
     });
 
     it("should maintain event consistency across multiple rapid emissions", () => {
-      vi.clearAllMocks();
       const dataList = [
         {
           matchId: "match-014",
