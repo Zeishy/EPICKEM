@@ -1,17 +1,35 @@
 /*
- * Design tokens EPICKEM Nocturne (charte de #11).
+ * Design tokens EPICKEM Nocturne : export de la charte graphique (#11).
  *
- * Ce fichier reste le seul endroit où les couleurs, polices et rayons sont définis. Les noms
- * existants (surface, fg, primary…) sont conservés ; ajouts : surface-raised, fg-subtle, hairline.
- * Thème clair par défaut ; thème sombre avec data-theme="dark" sur <html>, ou par préférence
- * système si aucun data-theme n'est posé.
+ * Généré depuis tokens.json (même dossier). Ce fichier n'est pas branché dans l'app :
+ * la source de l'app web reste apps/web/src/styles/tokens.css (provisoire) jusqu'à la
+ * bascule, qui consistera à remplacer ce fichier-là par celui-ci. Mêmes noms de tokens
+ * que lui (surface, fg, primary, radius-control…) ; ajouts : surface-raised, fg-subtle,
+ * hairline, radius-choice, radius-panel, radius-chip, radius-full.
  *
- * Police : Archivo (Google Fonts, OFL), axe de largeur 100–125 %. À charger côté app
- * (lien Google Fonts ou paquet @fontsource-variable/archivo).
+ * Thème clair par défaut ; thème sombre avec data-theme="dark" sur <html>, ou par
+ * préférence système si aucun data-theme n'est posé.
  *
- * Contrastes sur --color-surface :
- *   clair  : fg 18,4:1 · fg-muted 7,5:1 · fg-subtle 5,7:1 · border 3,5:1 · primary 10,3:1 · success 6,4:1 · danger 7,4:1
- *   sombre : fg 17,3:1 · fg-muted 7,9:1 · fg-subtle 5,6:1 · border 4,1:1 · primary 10,6:1 · success 10,8:1 · danger 8,4:1
+ * Police : Archivo (Google Fonts, OFL), axe de largeur 100–125 %.
+ *
+ * Contrastes sur surface / surface-muted / surface-raised :
+ *   clair :
+ *     fg 18,44 / 16,90 / 15,45
+ *     fg-muted 7,49 / 6,87 / 6,28
+ *     fg-subtle 5,69 / 5,22 / 4,77
+ *     border 3,86 / 3,54 / 3,24
+ *     primary 10,30 / 9,44 / 8,63
+ *     success 6,39 / 5,86 / 5,36
+ *     danger 7,36 / 6,75 / 6,17
+ *   sombre :
+ *     fg 17,27 / 16,02 / 14,38
+ *     fg-muted 7,94 / 7,37 / 6,61
+ *     fg-subtle 5,60 / 5,19 / 4,66
+ *     border 4,08 / 3,78 / 3,40
+ *     primary 10,58 / 9,81 / 8,81
+ *     success 10,83 / 10,04 / 9,02
+ *     danger 8,37 / 7,77 / 6,97
+ *   Texte ≥ 4,5:1 et contours de contrôle (border) ≥ 3:1 sur les trois fonds (WCAG 1.4.3, 1.4.11).
  */
 @theme {
   --color-*: initial;
@@ -22,7 +40,7 @@
   --color-fg: #121418;
   --color-fg-muted: #50555e;
   --color-fg-subtle: #62676f;
-  --color-border: #858a93;
+  --color-border: #7d828b;
   --color-hairline: #e3e5e9;
   --color-primary: #1b3f7a;
   --color-primary-hover: #15325f;
@@ -36,9 +54,16 @@
   --radius-control: 10px;
   --radius-choice: 12px;
   --radius-panel: 16px;
+  --radius-chip: 6px;
+  --radius-full: 9999px;
 }
 
 @layer base {
+  /*
+   * La palette sombre apparaît deux fois : choix explicite (data-theme="dark") et préférence
+   * système. Les deux blocs doivent rester identiques : modifier l'un, c'est modifier l'autre
+   * (ou régénérer ce fichier depuis tokens.json).
+   */
   [data-theme="dark"] {
     --color-surface: #0e0f11;
     --color-surface-muted: #16181b;

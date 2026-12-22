@@ -1,6 +1,6 @@
 /**
- * Thème EPICKEM Nocturne pour l'application mobile (Expo / React Native).
- * Mêmes noms que les tokens web (apps/web/src/styles/tokens.css), en camelCase.
+ * Thème EPICKEM Nocturne pour l'application mobile (Expo / React Native) : export de la charte (#11).
+ * Généré depuis tokens.json. Mêmes noms que tokens.css, en camelCase ; rayons sans préfixe.
  * Usage : const scheme = useColorScheme(); const c = theme.colors[scheme ?? 'light'];
  */
 export const theme = {
@@ -12,7 +12,7 @@ export const theme = {
       fg: "#121418",
       fgMuted: "#50555E",
       fgSubtle: "#62676F",
-      border: "#858A93",
+      border: "#7D828B",
       hairline: "#E3E5E9",
       primary: "#1B3F7A",
       primaryHover: "#15325F",
@@ -39,9 +39,7 @@ export const theme = {
     },
   },
   font: {
-    // Charger avec @expo-google-fonts/archivo : Archivo_400Regular, Archivo_600SemiBold, Archivo_700Bold.
-    // React Native n'a pas d'axe de largeur : les titres utilisent Archivo SemiExpanded Bold
-    // (@expo-google-fonts/archivo propose les largeurs fixes).
+    // @expo-google-fonts/archivo : React Native n'a pas d'axe de largeur ; titres en Archivo SemiExpanded Bold.
     regular: "Archivo_400Regular",
     semibold: "Archivo_600SemiBold",
     bold: "Archivo_700Bold",
@@ -56,7 +54,7 @@ export const theme = {
     button: { fontSize: 15, lineHeight: 20 },
   },
   space: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 40, 7: 56 },
-  radius: { control: 10, choice: 12, panel: 16, full: 9999 },
+  radius: { control: 10, choice: 12, panel: 16, chip: 6, full: 9999 },
   /** Zone tactile minimale Android (dp). */
   minTouch: 48,
 } as const;

@@ -18,7 +18,7 @@
         --fg: #121418;
         --fg-muted: #50555e;
         --fg-subtle: #62676f;
-        --border: #858a93;
+        --border: #7d828b;
         --hairline: #e3e5e9;
         --primary: #1b3f7a;
         --primary-hover: #15325f;
@@ -51,10 +51,10 @@
         --space-5: 24px;
         --space-6: 40px;
         --space-7: 56px;
-        --radius-sm: 6px;
-        --radius-md: 10px;
-        --radius-lg: 12px;
-        --radius-xl: 16px;
+        --radius-control: 10px;
+        --radius-choice: 12px;
+        --radius-panel: 16px;
+        --radius-chip: 6px;
         --radius-full: 9999px;
         --font-sans: Archivo, system-ui, sans-serif;
       }
@@ -307,7 +307,7 @@
             <!-- blocks: primary slab 240×320 (space-7 multiples), fg block 128×200, fg-muted block 128×104, success 56×56 (space-7) -->
             <!-- arrangement: one tall slab bleeding top and bottom with satellites to the right, like a scoreboard column -->
             <!-- pattern: distinctive numerals face → one oversized numeral “2” in Archivo 800 at 115 % width, clipped by the primary slab — the score is the hero -->
-            <!-- steps and radii: gaps space-4 (16), radius-xl (16) on the satellites, the slab square because it bleeds -->
+            <!-- steps and radii: gaps space-4 (16), radius-panel (16) on the satellites, the slab square because it bleeds -->
             <defs>
               <clipPath id="slab"><rect x="560" y="0" width="240" height="320" /></clipPath>
             </defs>
@@ -390,73 +390,76 @@
             <tr>
               <th>Token</th>
               <th>Clair</th>
-              <th>Contraste sur surface</th>
+              <th>Contraste minimal</th>
               <th>Sombre</th>
-              <th>Contraste sur surface</th>
+              <th>Contraste minimal</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>fg</code></td>
               <td>#121418</td>
-              <td>18,4:1</td>
+              <td>15,4:1</td>
               <td>#F2F3F5</td>
-              <td>17,3:1</td>
+              <td>14,4:1</td>
             </tr>
             <tr>
               <td><code>fg-muted</code></td>
               <td>#50555E</td>
-              <td>7,5:1</td>
+              <td>6,3:1</td>
               <td>#A3A7AE</td>
-              <td>7,9:1</td>
+              <td>6,6:1</td>
             </tr>
             <tr>
               <td><code>fg-subtle</code></td>
               <td>#62676F</td>
-              <td>5,7:1</td>
+              <td>4,8:1</td>
               <td>#868B93</td>
-              <td>5,6:1</td>
+              <td>4,7:1</td>
             </tr>
             <tr>
               <td><code>border</code></td>
-              <td>#858A93</td>
-              <td>3,5:1</td>
+              <td>#7D828B</td>
+              <td>3,2:1</td>
               <td>#6F747C</td>
-              <td>4,1:1</td>
+              <td>3,4:1</td>
             </tr>
             <tr>
               <td><code>primary</code></td>
               <td>#1B3F7A</td>
-              <td>10,3:1</td>
+              <td>8,6:1</td>
               <td>#8EC5FF</td>
-              <td>10,6:1</td>
+              <td>8,8:1</td>
             </tr>
             <tr>
               <td><code>primary-hover</code></td>
               <td>#15325F</td>
-              <td>12,7:1</td>
+              <td>10,6:1</td>
               <td>#B3D8FF</td>
-              <td>13,0:1</td>
+              <td>10,8:1</td>
             </tr>
             <tr>
               <td><code>success</code></td>
               <td>#2F6B3A</td>
-              <td>6,4:1</td>
+              <td>5,4:1</td>
               <td>#86D494</td>
-              <td>10,8:1</td>
+              <td>9,0:1</td>
             </tr>
             <tr>
               <td><code>danger</code></td>
               <td>#A3261E</td>
-              <td>7,4:1</td>
+              <td>6,2:1</td>
               <td>#FF8A7A</td>
-              <td>8,4:1</td>
+              <td>7,0:1</td>
             </tr>
           </tbody>
         </table>
         <p>
-          <code>border</code> sert aux contours de contrôles et doit rester ≥ 3:1.
-          <code>hairline</code> est décoratif et ne délimite jamais un contrôle.
+          Le contraste minimal est le plus faible des trois fonds <code>surface</code>,
+          <code>surface-muted</code> et <code>surface-raised</code> : un contrôle reste lisible même
+          posé sur une ligne survolée. <code>border</code> sert aux contours de contrôles et reste ≥
+          3:1 sur ces trois fonds (WCAG 1.4.11). <code>hairline</code> est décoratif et ne délimite
+          jamais un contrôle.
         </p>
         <h2>Typographie</h2>
         <p>
@@ -481,10 +484,13 @@
         </ul>
         <h2>Espacement et formes</h2>
         <p>
-          Base de 4 px (<code>space-1</code> à <code>space-7</code>). Rayons :
-          <code>radius-md</code> pour les contrôles, <code>radius-lg</code> pour les choix pleine
-          largeur, <code>radius-xl</code> pour le panneau unique d’une zone. Zones tactiles d’au
-          moins 44 px (48 dp sur Android).
+          Base de 4 px (<code>space-1</code> à <code>space-7</code>). Rayons, mêmes noms dans
+          <code>tokens.json</code>, <code>tokens.css</code> et <code>theme.ts</code> :
+          <code>radius-control</code> (10 px) pour les contrôles, <code>radius-choice</code> (12 px)
+          pour les choix pleine largeur, <code>radius-panel</code> (16 px) pour le panneau unique
+          d’une zone, <code>radius-chip</code> (6 px) pour les pastilles,
+          <code>radius-full</code> pour les barres et avatars. Zones tactiles d’au moins 44 px (48
+          dp sur Android).
         </p>
         <h2>Mise en page</h2>
         <ul>
@@ -631,11 +637,12 @@
             </tr>
             <tr>
               <th scope="row"><code>border</code></th>
-              <td><span class="sw" style="background: #858a93"></span>#858A93</td>
+              <td><span class="sw" style="background: #7d828b"></span>#7D828B</td>
               <td><span class="sw" style="background: #6f747c"></span>#6F747C</td>
               <td>
-                Contour des contrôles (choix, stepper, bouton secondaire) et part restante des
-                barres. ≥ 3:1 sur surface.
+                Contour des contrôles (choix, stepper, bouton secondaire, champ) et part restante
+                des barres. ≥ 3:1 sur surface, surface-muted et surface-raised, dans les deux
+                thèmes.
               </td>
             </tr>
             <tr>
@@ -922,28 +929,28 @@
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><code>radius-sm</code></th>
-              <td>6px</td>
-              <td><span class="rad" style="border-radius: 6px"></span></td>
-              <td class="m">Pastilles de couleur, petits indicateurs.</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>radius-md</code></th>
+              <th scope="row"><code>radius-control</code></th>
               <td>10px</td>
               <td><span class="rad" style="border-radius: 10px"></span></td>
               <td class="m">Boutons, steppers, champs.</td>
             </tr>
             <tr>
-              <th scope="row"><code>radius-lg</code></th>
+              <th scope="row"><code>radius-choice</code></th>
               <td>12px</td>
               <td><span class="rad" style="border-radius: 12px"></span></td>
               <td class="m">Choix d’équipe, boutons pleine largeur.</td>
             </tr>
             <tr>
-              <th scope="row"><code>radius-xl</code></th>
+              <th scope="row"><code>radius-panel</code></th>
               <td>16px</td>
               <td><span class="rad" style="border-radius: 16px"></span></td>
               <td class="m">Panneau du dashboard (une seule surface par zone).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>radius-chip</code></th>
+              <td>6px</td>
+              <td><span class="rad" style="border-radius: 6px"></span></td>
+              <td class="m">Pastilles de couleur, petits indicateurs.</td>
             </tr>
             <tr>
               <th scope="row"><code>radius-full</code></th>
@@ -962,9 +969,9 @@
           <p>
             Trois niveaux : principal (<code>primary</code>), secondaire (<code>surface-muted</code>
             + contour <code>border</code>), texte. Un seul bouton principal par écran. Hauteur
-            minimale 44 px, rayon <code>radius-md</code>, libellé en style <code>button</code>, en
-            casse de phrase, qui dit l’action (« Valider mon pronostic », pas « OK »). Pleine
-            largeur en bas d’écran mobile, hauteur 52 px, rayon <code>radius-lg</code>.
+            minimale 44 px, rayon <code>radius-control</code>, libellé en style <code>button</code>,
+            en casse de phrase, qui dit l’action (« Valider mon pronostic », pas « OK »). Pleine
+            largeur en bas d’écran mobile, hauteur 52 px, rayon <code>radius-choice</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -979,7 +986,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: none;
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--primary);
                   color: var(--on-primary);
                   font-size: 15px;
@@ -993,7 +1000,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--surface-muted);
                   color: var(--fg);
                   font-size: 15px;
@@ -1028,7 +1035,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: none;
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--primary);
                   color: var(--on-primary);
                   font-size: 15px;
@@ -1042,7 +1049,7 @@
                   min-height: 44px;
                   padding: 0 18px;
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   background: var(--surface-muted);
                   color: var(--fg);
                   font-size: 15px;
@@ -1074,10 +1081,10 @@
         <div class="guide">
           <p>
             Un champ de saisie : libellé au-dessus (14 px, 600), champ de 44 px, rayon
-            <code>radius-md</code>, contour 1 px <code>border</code>, texte 16 px (évite le zoom
-            automatique sur mobile). Une aide éventuelle dessous en <code>fg-muted</code>, liée par
-            <code>aria-describedby</code>. Obligatoire : un astérisque dans le libellé, expliqué une
-            fois en tête de formulaire.
+            <code>radius-control</code>, contour 1 px <code>border</code>, texte 16 px (évite le
+            zoom automatique sur mobile). Une aide éventuelle dessous en <code>fg-muted</code>, liée
+            par <code>aria-describedby</code>. Obligatoire : un astérisque dans le libellé, expliqué
+            une fois en tête de formulaire.
           </p>
           <p>
             Erreur : contour 2 px <code>danger</code>, <code>aria-invalid="true"</code>, message
@@ -1113,7 +1120,7 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                   "
@@ -1139,7 +1146,7 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                     border: 2px solid var(--danger);
@@ -1201,7 +1208,7 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                   "
@@ -1227,7 +1234,7 @@
                     padding: 0 12px;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 16px;
                     border: 2px solid var(--danger);
@@ -1269,7 +1276,7 @@
         <div class="guide">
           <p>
             Un choix dans une liste : même gabarit que Field (44 px, contour <code>border</code>,
-            rayon <code>radius-md</code>), valeur courante à gauche, chevron en
+            rayon <code>radius-control</code>), valeur courante à gauche, chevron en
             <code>fg-muted</code> à droite. Ouvre une liste (<code>role="listbox"</code>) navigable
             aux flèches, Entrée pour choisir, Échap pour fermer sans changer. Au-delà d’une dizaine
             d’options, ajouter une recherche. Pour 2 à 4 options visibles d’un coup, préférer
@@ -1296,7 +1303,7 @@
                   padding: 0 12px;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   color: var(--fg);
                   font-size: 16px;
                   display: flex;
@@ -1340,7 +1347,7 @@
                   padding: 0 12px;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-md);
+                  border-radius: var(--radius-control);
                   color: var(--fg);
                   font-size: 16px;
                   display: flex;
@@ -1373,7 +1380,7 @@
           <p>
             2 à 4 options exclusives, toutes visibles : lieu, visibilité, format, et la bascule
             Arbre / Liste par tour. Piste <code>surface-muted</code> au rayon
-            <code>radius-md</code>, options de 40 px ; l’option choisie passe sur
+            <code>radius-control</code>, options de 40 px ; l’option choisie passe sur
             <code>surface</code> avec un contour intérieur <code>border</code>, en 700 et
             <code>fg</code>, les autres en <code>fg-muted</code>.
           </p>
@@ -1408,7 +1415,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -1483,7 +1490,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -1552,7 +1559,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -1627,7 +1634,7 @@
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                   "
                 >
                   <button
@@ -2315,7 +2322,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2337,7 +2344,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 2px solid var(--primary);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2395,7 +2402,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 1px solid var(--border);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2417,7 +2424,7 @@
                   justify-content: space-between;
                   background: var(--surface);
                   border: 2px solid var(--primary);
-                  border-radius: var(--radius-lg);
+                  border-radius: var(--radius-choice);
                   color: var(--fg);
                   font-size: 20px;
                 "
@@ -2486,7 +2493,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2518,7 +2525,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2552,7 +2559,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2584,7 +2591,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2631,7 +2638,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2663,7 +2670,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2697,7 +2704,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2729,7 +2736,7 @@
                       justify-content: center;
                       background: var(--surface-muted);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                     "
                   >
@@ -2789,7 +2796,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 2px solid var(--primary);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2830,7 +2837,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2861,7 +2868,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 2px solid var(--primary);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2902,7 +2909,7 @@
                     justify-content: space-between;
                     background: var(--surface);
                     border: 1px solid var(--border);
-                    border-radius: var(--radius-md);
+                    border-radius: var(--radius-control);
                     color: var(--fg);
                     font-size: 15px;
                     font-weight: 600;
@@ -2959,7 +2966,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--fg);
                       font-size: 16px;
                       font-weight: 700;
@@ -2979,7 +2986,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 2px solid var(--primary);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--primary);
                       font-size: 16px;
                       font-weight: 700;
@@ -3033,7 +3040,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--fg);
                       font-size: 16px;
                       font-weight: 700;
@@ -3053,7 +3060,7 @@
                       gap: 6px;
                       background: var(--surface);
                       border: 2px solid var(--primary);
-                      border-radius: var(--radius-lg);
+                      border-radius: var(--radius-choice);
                       color: var(--primary);
                       font-size: 16px;
                       font-weight: 700;
@@ -3369,8 +3376,8 @@
             Classement des pronostiqueurs : une liste ordonnée (<code>&lt;ol&gt;</code>), une ligne
             par joueur, sans séparateurs. Rang en <code>fg-subtle</code>, pseudo, points alignés à
             droite en chiffres tabulaires. Posée sur une seule surface <code>surface-muted</code> au
-            rayon <code>radius-xl</code> quand elle occupe une zone à part (dashboard) ; directement
-            sur le fond sinon. Ta propre ligne passe sur <code>surface-raised</code>.
+            rayon <code>radius-panel</code> quand elle occupe une zone à part (dashboard) ;
+            directement sur le fond sinon. Ta propre ligne passe sur <code>surface-raised</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -3380,7 +3387,7 @@
               <div
                 style="
                   background: var(--surface-muted);
-                  border-radius: var(--radius-xl);
+                  border-radius: var(--radius-panel);
                   padding: 20px 24px;
                 "
               >
@@ -3453,7 +3460,7 @@
               <div
                 style="
                   background: var(--surface-muted);
-                  border-radius: var(--radius-xl);
+                  border-radius: var(--radius-panel);
                   padding: 20px 24px;
                 "
               >
@@ -3822,7 +3829,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3857,7 +3864,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3899,7 +3906,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
@@ -3934,7 +3941,7 @@
                       padding: 0 14px;
                       background: transparent;
                       border: 1px solid var(--border);
-                      border-radius: var(--radius-md);
+                      border-radius: var(--radius-control);
                       color: var(--fg);
                       font-size: 14px;
                       font-weight: 600;
