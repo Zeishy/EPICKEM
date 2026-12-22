@@ -474,5 +474,49 @@ describe("TournoiService", () => {
       expect(result.termineAt).toEqual(new Date("2024-12-27"));
       expect(prismaService.tournoi.update).toHaveBeenCalled();
     });
+
+    it("should accept PATCH that sets commenceAt to null", async () => {
+      const tournoi = {
+        ...mockTournoi,
+        commenceAt: new Date("2024-12-25"),
+        termineAt: new Date("2024-12-26"),
+      };
+      const input: UpdateTournoiInput = {
+        commenceAt: null,
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(tournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...tournoi,
+        commenceAt: null,
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.commenceAt).toBeNull();
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
+    });
+
+    it("should accept PATCH that sets termineAt to null", async () => {
+      const tournoi = {
+        ...mockTournoi,
+        commenceAt: new Date("2024-12-25"),
+        termineAt: new Date("2024-12-26"),
+      };
+      const input: UpdateTournoiInput = {
+        termineAt: null,
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(tournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...tournoi,
+        termineAt: null,
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.termineAt).toBeNull();
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
+    });
   });
 });

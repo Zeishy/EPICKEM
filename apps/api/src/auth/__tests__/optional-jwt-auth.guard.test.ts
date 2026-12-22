@@ -30,19 +30,13 @@ describe("OptionalJwtAuthGuard", () => {
 
   it("renseigne l'utilisateur quand un jeton valide est présenté", () => {
     expect(
-      guard.handleRequest(
-        null,
-        utilisateur,
-        null,
-        contexte(RoutesTest.prototype.ouverte),
-        undefined,
-      ),
+      guard.handleRequest(null, utilisateur, null, contexte(RoutesTest.prototype.ouverte)),
     ).toEqual(utilisateur);
   });
 
   it("laisse passer sans utilisateur quand il n'y a pas de jeton", () => {
     expect(
-      guard.handleRequest(null, false, null, contexte(RoutesTest.prototype.ouverte), undefined),
+      guard.handleRequest(null, false, null, contexte(RoutesTest.prototype.ouverte)),
     ).toBeUndefined();
   });
 
@@ -53,7 +47,6 @@ describe("OptionalJwtAuthGuard", () => {
         false,
         null,
         contexte(RoutesTest.prototype.ouverte),
-        undefined,
       ),
     ).toBeUndefined();
   });
@@ -65,7 +58,7 @@ describe("OptionalJwtAuthGuard", () => {
    */
   it("ne refuse pas non plus sur une route non marquée @Public()", () => {
     expect(
-      guard.handleRequest(null, false, null, contexte(RoutesTest.prototype.protegee), undefined),
+      guard.handleRequest(null, false, null, contexte(RoutesTest.prototype.protegee)),
     ).toBeUndefined();
   });
 });

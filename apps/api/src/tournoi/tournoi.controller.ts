@@ -23,7 +23,7 @@ import {
   type UpdateTournoiInput,
   type TournoiListQuery,
 } from "./tournoi.schemas.js";
-import { JwtAuthGuard, OptionalJwtAuthGuard } from "../auth/guards/index.js";
+import { JwtAuthGuard } from "../auth/guards/index.js";
 import { Public } from "../auth/decorators/index.js";
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from "@nestjs/swagger";
 import type { Tournoi } from "@prisma/client";
@@ -128,7 +128,6 @@ export class TournoiController {
 
   @Public()
   @Get("by-slug/:slug")
-  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Récupérer un tournoi par son slug",
@@ -158,7 +157,6 @@ export class TournoiController {
 
   @Public()
   @Get(":id")
-  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Récupérer un tournoi par son ID",
@@ -188,7 +186,6 @@ export class TournoiController {
 
   @Public()
   @Get()
-  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Lister les tournois",

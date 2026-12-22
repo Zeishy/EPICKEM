@@ -108,8 +108,8 @@ export class TournoiService {
         input.tailleEquipeMin !== undefined ? input.tailleEquipeMin : tournoi.tailleEquipeMin,
       tailleEquipeMax:
         input.tailleEquipeMax !== undefined ? input.tailleEquipeMax : tournoi.tailleEquipeMax,
-      commenceAt: input.commenceAt ?? tournoi.commenceAt,
-      termineAt: input.termineAt ?? tournoi.termineAt,
+      commenceAt: input.commenceAt !== undefined ? input.commenceAt : tournoi.commenceAt,
+      termineAt: input.termineAt !== undefined ? input.termineAt : tournoi.termineAt,
     };
 
     // ✅ VALIDATE BEFORE WRITING TO DATABASE
