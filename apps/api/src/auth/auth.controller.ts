@@ -1,19 +1,10 @@
-import {
-  Controller,
-  Post,
-  Body,
-  HttpCode,
-  HttpStatus,
-  UseGuards,
-  Request,
-  Get,
-} from "@nestjs/common";
+import { Controller, Post, Body, HttpCode, HttpStatus, Request, Get } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe.js";
 import { RegisterSchema, LoginSchema } from "./auth.schemas.js";
 import { LoginResponseDto } from "./dto/index.js";
-import { JwtAuthGuard } from "./guards/index.js";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { Public } from "./decorators/index.js";
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from "@nestjs/swagger";
 import type { AuthUser } from "./auth.types.js";
 import type { Request as ExpressRequest } from "express";
 
@@ -22,6 +13,7 @@ import type { Request as ExpressRequest } from "express";
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post("register")
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
@@ -59,6 +51,7 @@ export class AuthController {
     return this.authService.register(registerData);
   }
 
+  @Public()
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -99,9 +92,9 @@ export class AuthController {
     return this.authService.login(loginData);
   }
 
+  @ApiBearerAuth()
   @Post("logout")
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: "Se déconnecter",
     description: "Invalider le JWT (suppression du token côté client)",
@@ -118,9 +111,9 @@ export class AuthController {
     return this.authService.logout();
   }
 
+  @ApiBearerAuth()
   @Get("me")
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: "Récupérer l'utilisateur courant",
     description: "Obtenir les informations de l'utilisateur authentifié",

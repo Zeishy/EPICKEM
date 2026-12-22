@@ -1,8 +1,10 @@
 import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { Public } from "../auth/decorators/index.js";
 
 @Controller("health")
 export class HealthController {
+  @Public()
   @Get()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Health check endpoint" })

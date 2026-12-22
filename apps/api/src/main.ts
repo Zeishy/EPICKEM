@@ -22,6 +22,8 @@ async function bootstrap() {
     .setDescription("API pour les tournois d'esports avec pronostics")
     .setVersion("0.0.0")
     .addServer(baseUrl, process.env.NODE_ENV === "production" ? "Production" : "Development")
+    // Les routes sont protégées par défaut (#18) : /docs doit permettre de coller un jeton.
+    .addBearerAuth({ type: "http", scheme: "bearer", bearerFormat: "JWT" })
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
