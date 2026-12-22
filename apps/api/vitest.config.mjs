@@ -17,9 +17,17 @@ export default defineConfig({
     },
   },
   build: {
+    minify: false,
+    target: "node20",
     rollupOptions: {
       // Disable rolldown bundling on Windows/Node 20
       external: [],
+      output: {
+        format: "esm",
+      },
+    },
+    commonjsOptions: {
+      transformMixedEsModules: true,
     },
   },
   resolve: {
