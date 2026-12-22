@@ -341,4 +341,169 @@ describe("DomainEventBusService Unit Tests", () => {
       expect(event.source).toBe("file_import");
     });
   });
+
+  describe("Cas Spécifiques - Isolation et Gestion d'Erreurs", () => {
+    it("should handle multiple subscribers in emitAsync chain", async () => {
+      vi.clearAllMocks();
+      const data = {
+        matchId: "match-010",
+        tournamentId: "tournament-010",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      // Mock emitAsync to return multiple subscriber results
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValueOnce([
+        { status: "fulfilled", value: undefined },
+        { status: "fulfilled", value: undefined },
+        { status: "fulfilled", value: undefined },
+      ]);
+
+      service.emitMatchResultRecorded(data);
+
+      expect(mockEmitAsync).toHaveBeenCalledOnce();
+
+      // Wait for async chain to complete
+      await vi.waitFor(() => {
+        expect(mockEmitAsync).toHaveBeenCalledOnce();
+      });
+    });
+
+    it("should handle subscriber error without throwing to caller", () => {
+      vi.clearAllMocks();
+      const data = {
+        matchId: "match-011",
+        tournamentId: "tournament-011",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      // Mock emitAsync to simulate error, but Promise.allSettled absorbs it
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockResolvedValueOnce([
+        { status: "fulfilled", value: undefined },
+        { status: "rejected", reason: new Error("Subscriber error") },
+      ]);
+
+      // Should not throw
+      expect(() => {
+        service.emitMatchResultRecorded(data);
+      }).not.toThrow();
+
+      expect(mockEmitAsync).toHaveBeenCalledOnce();
+    });
+
+    it("should return eventId even if emitAsync is mocked to reject", () => {
+      vi.clearAllMocks();
+      const data = {
+        matchId: "match-012",
+        tournamentId: "tournament-012",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      // Mock emitAsync to reject
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+      mockEmitAsync.mockRejectedValueOnce(new Error("EventEmitter error"));
+
+      // Fire-and-forget: should still return eventId immediately
+      const eventId = service.emitMatchResultRecorded(data);
+
+      expect(eventId).toBeDefined();
+      expect(eventId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      expect(mockEmitAsync).toHaveBeenCalledOnce();
+    });
+
+    it("should emit correct event name and data to emitAsync", () => {
+      vi.clearAllMocks();
+      const data = {
+        matchId: "match-013",
+        tournamentId: "tournament-013",
+        authorUserId: "referee-001",
+        isCorrection: true,
+        correctionReason: "manual_fix",
+        source: "manual" as const,
+      };
+
+      service.emitMatchResultRecorded(data);
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+
+      expect(mockEmitAsync).toHaveBeenCalledOnce();
+
+      const call = mockEmitAsync.mock.calls[0];
+
+      expect(call?.[0]).toBe(DOMAIN_EVENTS.MATCH_RESULT_RECORDED);
+
+      const event = call?.[1] as MatchResultRecorded;
+      expect(event.eventType).toBe("MatchResultRecorded");
+      expect(event.matchId).toBe("match-013");
+      expect(event.tournamentId).toBe("tournament-013");
+      expect(event.authorUserId).toBe("referee-001");
+      expect(event.isCorrection).toBe(true);
+      expect(event.correctionReason).toBe("manual_fix");
+      expect(event.source).toBe("manual");
+      expect(event.eventId).toBeDefined();
+      expect(event.timestamp).toBeInstanceOf(Date);
+    });
+
+    it("should maintain event consistency across multiple rapid emissions", () => {
+      vi.clearAllMocks();
+      const dataList = [
+        {
+          matchId: "match-014",
+          tournamentId: "tournament-014",
+          authorUserId: "user-001",
+          isCorrection: false,
+          source: "manual" as const,
+        },
+        {
+          matchId: "match-015",
+          tournamentId: "tournament-015",
+          authorUserId: "user-002",
+          isCorrection: false,
+          source: "file_import" as const,
+        },
+        {
+          matchId: "match-016",
+          tournamentId: "tournament-016",
+          authorUserId: "system",
+          isCorrection: true,
+          correctionReason: "sync",
+          source: "startgg_sync" as const,
+        },
+      ];
+
+      const eventIds: string[] = [];
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const mockEmitAsync = vi.mocked(eventEmitterMock.emitAsync);
+
+      for (const data of dataList) {
+        const eventId = service.emitMatchResultRecorded(data);
+        eventIds.push(eventId);
+      }
+
+      // All eventIds should be unique
+      expect(new Set(eventIds).size).toBe(eventIds.length);
+
+      // All calls should have been made
+      expect(mockEmitAsync).toHaveBeenCalledTimes(3);
+
+      // Verify each event in order
+      for (let i = 0; i < dataList.length; i++) {
+        const call = mockEmitAsync.mock.calls[i];
+        const event = call?.[1] as MatchResultRecorded;
+        expect(event.eventId).toBe(eventIds[i]);
+        expect(event.matchId).toBe(dataList[i]!.matchId);
+      }
+    });
+  });
 });
