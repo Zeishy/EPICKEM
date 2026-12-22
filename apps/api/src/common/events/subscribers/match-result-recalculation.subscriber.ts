@@ -49,8 +49,12 @@ export class MatchResultRecalculationSubscriber {
       // 7. Diffusion des changements en temps réel (WebSocket, #40) - await appel
 
       this.logger.log(
-        "Recalcul en cascade complété avec succès - " +
-          `eventId=${event.eventId}, matchId=${event.matchId}, tournamentId=${event.tournamentId}`,
+        {
+          eventId: event.eventId,
+          matchId: event.matchId,
+          tournamentId: event.tournamentId,
+        },
+        "Recalcul en cascade complété avec succès",
       );
     } catch (error) {
       // L'échec du recalcul est loggé mais ne fait pas échouer l'enregistrement.
