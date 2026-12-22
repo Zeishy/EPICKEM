@@ -26,6 +26,72 @@ export const TournoiListQuerySchema = z.object({
 
 export type TournoiListQuery = z.infer<typeof TournoiListQuerySchema>;
 
+/**
+ * Validation des invariants inter-champs pour les tournois.
+ * Utilisée dans les superRefine de CreateTournoiInputSchema et UpdateTournoiInputSchema.
+ * @param input Données du tournoi (partiellement remplies dans le cas d'une mise à jour)
+ * @param ctx Contexte de validation Zod (type any utilisé par Zod SuperRefine)
+ */
+function validateTournoiCrossFields(
+  input: {
+    modeParticipant?: unknown;
+    tailleEquipeMin?: unknown;
+    tailleEquipeMax?: unknown;
+    commenceAt?: unknown;
+    termineAt?: unknown;
+  },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ctx: any,
+): void {
+  // Check EQUIPE mode team sizes
+  if (input.modeParticipant === ModeParticipant.EQUIPE) {
+    if (!input.tailleEquipeMin) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["tailleEquipeMin"],
+        message: "La taille minimum d'équipe est requise pour le mode EQUIPE",
+      });
+    }
+    if (!input.tailleEquipeMax) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["tailleEquipeMax"],
+        message: "La taille maximum d'équipe est requise pour le mode EQUIPE",
+      });
+    }
+  }
+
+  // Check team size ordering
+  if (
+    input.tailleEquipeMin &&
+    input.tailleEquipeMax &&
+    (input.tailleEquipeMin as number) > (input.tailleEquipeMax as number)
+  ) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["tailleEquipeMin"],
+      message: "La taille minimum doit être inférieure ou égale à la taille maximum",
+    });
+  }
+
+  // Check date ordering
+  if (
+    input.commenceAt &&
+    input.termineAt &&
+    (input.commenceAt as Date) >= (input.termineAt as Date)
+  ) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["commenceAt"],
+      message: "La date de début doit être antérieure à la date de fin",
+    });
+  }
+}
+
 // Create tournament input with validation
 export const CreateTournoiInputSchema = z
   .object({
@@ -56,47 +122,7 @@ export const CreateTournoiInputSchema = z
     commenceAt: z.coerce.date("Date de début invalide").optional(),
     termineAt: z.coerce.date("Date de fin invalide").optional(),
   })
-  .superRefine((input, ctx) => {
-    // Check EQUIPE mode team sizes
-    if (input.modeParticipant === ModeParticipant.EQUIPE) {
-      if (!input.tailleEquipeMin) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["tailleEquipeMin"],
-          message: "La taille minimum d'équipe est requise pour le mode EQUIPE",
-        });
-      }
-      if (!input.tailleEquipeMax) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["tailleEquipeMax"],
-          message: "La taille maximum d'équipe est requise pour le mode EQUIPE",
-        });
-      }
-    }
-
-    // Check team size ordering
-    if (
-      input.tailleEquipeMin &&
-      input.tailleEquipeMax &&
-      input.tailleEquipeMin > input.tailleEquipeMax
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["tailleEquipeMin"],
-        message: "La taille minimum doit être inférieure ou égale à la taille maximum",
-      });
-    }
-
-    // Check date ordering
-    if (input.commenceAt && input.termineAt && input.commenceAt >= input.termineAt) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["commenceAt"],
-        message: "La date de début doit être antérieure à la date de fin",
-      });
-    }
-  });
+  .superRefine(validateTournoiCrossFields);
 
 export type CreateTournoiInput = z.infer<typeof CreateTournoiInputSchema>;
 
@@ -146,46 +172,6 @@ export const UpdateTournoiInputSchema = z
     commenceAt: z.coerce.date("Date de début invalide").optional().nullable(),
     termineAt: z.coerce.date("Date de fin invalide").optional().nullable(),
   })
-  .superRefine((input, ctx) => {
-    // Check EQUIPE mode team sizes
-    if (input.modeParticipant === ModeParticipant.EQUIPE) {
-      if (!input.tailleEquipeMin) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["tailleEquipeMin"],
-          message: "La taille minimum d'équipe est requise pour le mode EQUIPE",
-        });
-      }
-      if (!input.tailleEquipeMax) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["tailleEquipeMax"],
-          message: "La taille maximum d'équipe est requise pour le mode EQUIPE",
-        });
-      }
-    }
-
-    // Check team size ordering
-    if (
-      input.tailleEquipeMin &&
-      input.tailleEquipeMax &&
-      input.tailleEquipeMin > input.tailleEquipeMax
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["tailleEquipeMin"],
-        message: "La taille minimum doit être inférieure ou égale à la taille maximum",
-      });
-    }
-
-    // Check date ordering
-    if (input.commenceAt && input.termineAt && input.commenceAt >= input.termineAt) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["commenceAt"],
-        message: "La date de début doit être antérieure à la date de fin",
-      });
-    }
-  });
+  .superRefine(validateTournoiCrossFields);
 
 export type UpdateTournoiInput = z.infer<typeof UpdateTournoiInputSchema>;
