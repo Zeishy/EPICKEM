@@ -1422,8 +1422,10 @@
           <p>
             Sémantique de groupe radio (<code>role="radiogroup"</code>, <code>aria-checked</code>) :
             Tab entre dans le groupe sur l’option choisie, les flèches gauche et droite changent le
-            choix. Quand chaque option change la vue (Arbre / Liste), on utilise des onglets
-            (<code>role="tablist"</code>) avec le même dessin.
+            choix. Quand chaque option mène à une autre vue (Arbre / Liste par tour), ce n’est pas
+            un choix de formulaire : on utilise des liens dans un <code>&lt;nav&gt;</code> nommé, la
+            vue courante portant <code>aria-current="page"</code>, avec le même dessin. Un seul
+            arrêt de tabulation par lien, pas de flèches.
           </p>
         </div>
         <div class="demo-pair">
@@ -1515,59 +1517,52 @@
               </div>
               <div>
                 <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
-                  >Affichage de l’arbre</span
+                  >Changer de vue (liens)</span
                 >
-                <div
-                  role="radiogroup"
+                <nav
                   aria-label="Affichage de l’arbre"
                   style="
-                    display: flex;
+                    display: inline-flex;
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
                     border-radius: var(--radius-control);
                   "
                 >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="true"
-                    tabindex="0"
+                  <a
+                    href="#"
+                    aria-current="page"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: var(--surface);
                       box-shadow: inset 0 0 0 1px var(--border);
                       color: var(--fg);
                       font-size: 15px;
                       font-weight: 700;
+                      text-decoration: none;
                     "
-                  >
-                    Arbre</button
-                  ><button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    tabindex="-1"
+                    >Arbre</a
+                  ><a
+                    href="#"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: transparent;
-                      box-shadow: none;
                       color: var(--fg-muted);
                       font-size: 15px;
                       font-weight: 500;
+                      text-decoration: none;
                     "
+                    >Liste par tour</a
                   >
-                    Liste par tour
-                  </button>
-                </div>
+                </nav>
               </div>
             </div>
           </div>
@@ -1659,59 +1654,52 @@
               </div>
               <div>
                 <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
-                  >Affichage de l’arbre</span
+                  >Changer de vue (liens)</span
                 >
-                <div
-                  role="radiogroup"
+                <nav
                   aria-label="Affichage de l’arbre"
                   style="
-                    display: flex;
+                    display: inline-flex;
                     gap: 2px;
                     padding: 2px;
                     background: var(--surface-muted);
                     border-radius: var(--radius-control);
                   "
                 >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="true"
-                    tabindex="0"
+                  <a
+                    href="#"
+                    aria-current="page"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: var(--surface);
                       box-shadow: inset 0 0 0 1px var(--border);
                       color: var(--fg);
                       font-size: 15px;
                       font-weight: 700;
+                      text-decoration: none;
                     "
-                  >
-                    Arbre</button
-                  ><button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    tabindex="-1"
+                    >Arbre</a
+                  ><a
+                    href="#"
                     style="
-                      flex: 1;
                       min-height: 40px;
                       padding: 0 12px;
-                      border: none;
+                      display: inline-flex;
+                      align-items: center;
                       border-radius: 8px;
                       background: transparent;
-                      box-shadow: none;
                       color: var(--fg-muted);
                       font-size: 15px;
                       font-weight: 500;
+                      text-decoration: none;
                     "
+                    >Liste par tour</a
                   >
-                    Liste par tour
-                  </button>
-                </div>
+                </nav>
               </div>
             </div>
           </div>
@@ -2963,11 +2951,12 @@
           <p>
             Une question de Pick’em : intitulé (17 px, 700), puis barème et heure de fermeture en 13
             px <code>fg-muted</code>, puis la réponse avec le contrôle adapté au modèle : oui / non
-            en deux choix (<code>role="radiogroup"</code>, même dessin que TeamChoice), « le plus
-            choisi » ou « le meilleur » en Select, un nombre en ScoreStepper. Répondue : Verdict en
-            <code>success</code> avec la réponse. Annulée faute de données : une phrase en
-            <code>fg-muted</code> qui dit pourquoi et que personne ne perd de points. Les questions
-            se suivent, séparées par un filet <code>hairline</code>.
+            en deux choix (<code>role="radiogroup"</code>, <code>tabindex="0"</code> sur l’option
+            cochée et <code>-1</code> sur l’autre, flèches pour changer ; même dessin que
+            TeamChoice), « le plus choisi » ou « le meilleur » en Select, un nombre en ScoreStepper.
+            Répondue : Verdict en <code>success</code> avec la réponse. Annulée faute de données :
+            une phrase en <code>fg-muted</code> qui dit pourquoi et que personne ne perd de points.
+            Les questions se suivent, séparées par un filet <code>hairline</code>.
           </p>
         </div>
         <div class="demo-pair">
@@ -2991,6 +2980,7 @@
                   <button
                     type="button"
                     role="radio"
+                    tabindex="-1"
                     aria-checked="false"
                     style="
                       flex: 1;
@@ -3011,6 +3001,7 @@
                   ><button
                     type="button"
                     role="radio"
+                    tabindex="0"
                     aria-checked="true"
                     style="
                       flex: 1;
@@ -3065,6 +3056,7 @@
                   <button
                     type="button"
                     role="radio"
+                    tabindex="-1"
                     aria-checked="false"
                     style="
                       flex: 1;
@@ -3085,6 +3077,7 @@
                   ><button
                     type="button"
                     role="radio"
+                    tabindex="0"
                     aria-checked="true"
                     style="
                       flex: 1;
