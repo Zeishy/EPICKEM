@@ -180,7 +180,7 @@
           <li><a href="#Dashboard-LAN" data-screen="Dashboard-LAN">Dashboard LAN (sombre)</a></li>
         </ul>
       </nav>
-      <main class="stage">
+      <div class="stage">
         <section id="Main" class="screen web" aria-label="Admin, créer un tournoi" hidden>
           <p class="cap">Admin, créer un tournoi</p>
           <div class="frame">
@@ -551,7 +551,6 @@
                           ><input
                             id="debut"
                             value="13/02/2027, 14:00"
-                            aria-describedby="debut-aide"
                             style="
                               width: 100%;
                               box-sizing: border-box;
@@ -597,7 +596,6 @@
                           ><input
                             id="fin"
                             value="14/02/2027, 22:00"
-                            aria-describedby="fin-aide"
                             style="
                               width: 100%;
                               box-sizing: border-box;
@@ -655,6 +653,7 @@
                           <button
                             type="button"
                             role="radio"
+                            tabindex="-1"
                             aria-checked="false"
                             style="
                               flex: 1;
@@ -674,6 +673,7 @@
                           ><button
                             type="button"
                             role="radio"
+                            tabindex="-1"
                             aria-checked="false"
                             style="
                               flex: 1;
@@ -693,6 +693,7 @@
                           ><button
                             type="button"
                             role="radio"
+                            tabindex="0"
                             aria-checked="true"
                             style="
                               flex: 1;
@@ -743,7 +744,6 @@
                         ><input
                           id="adresse"
                           value="Salle des fêtes, 12 rue du Port, Arles"
-                          aria-describedby="adresse-aide"
                           style="
                             width: 100%;
                             box-sizing: border-box;
@@ -800,6 +800,7 @@
                           <button
                             type="button"
                             role="radio"
+                            tabindex="0"
                             aria-checked="true"
                             style="
                               flex: 1;
@@ -819,6 +820,7 @@
                           ><button
                             type="button"
                             role="radio"
+                            tabindex="-1"
                             aria-checked="false"
                             style="
                               flex: 1;
@@ -901,6 +903,7 @@
                           <button
                             type="button"
                             role="radio"
+                            tabindex="-1"
                             aria-checked="false"
                             style="
                               flex: 1;
@@ -920,6 +923,7 @@
                           ><button
                             type="button"
                             role="radio"
+                            tabindex="0"
                             aria-checked="true"
                             style="
                               flex: 1;
@@ -977,7 +981,6 @@
                           ><input
                             id="tit"
                             value="2"
-                            aria-describedby="tit-aide"
                             style="
                               width: 100%;
                               box-sizing: border-box;
@@ -1023,7 +1026,6 @@
                           ><input
                             id="rem"
                             value="1"
-                            aria-describedby="rem-aide"
                             style="
                               width: 100%;
                               box-sizing: border-box;
@@ -1129,6 +1131,7 @@
                           <button
                             type="button"
                             role="radio"
+                            tabindex="-1"
                             aria-checked="false"
                             style="
                               flex: 1;
@@ -1148,6 +1151,7 @@
                           ><button
                             type="button"
                             role="radio"
+                            tabindex="0"
                             aria-checked="true"
                             style="
                               flex: 1;
@@ -1763,6 +1767,7 @@
                               <button
                                 type="button"
                                 role="radio"
+                                tabindex="0"
                                 aria-checked="true"
                                 style="
                                   flex: 1;
@@ -1781,6 +1786,7 @@
                               ><button
                                 type="button"
                                 role="radio"
+                                tabindex="-1"
                                 aria-checked="false"
                                 style="
                                   flex: 1;
@@ -1907,8 +1913,9 @@
                           <td style="padding: 8px; width: 72px">
                             <input
                               id="ka1"
+                              aria-label="Buts de Nébula, manche 1"
+                              inputmode="numeric"
                               value="3"
-                              aria-describedby="ka1-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -1926,8 +1933,9 @@
                           <td style="padding: 8px 0 8px 8px; width: 72px">
                             <input
                               id="kb1"
+                              aria-label="Buts de Kraken, manche 1"
+                              inputmode="numeric"
                               value="1"
-                              aria-describedby="kb1-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -1970,6 +1978,7 @@
                               <button
                                 type="button"
                                 role="radio"
+                                tabindex="-1"
                                 aria-checked="false"
                                 style="
                                   flex: 1;
@@ -1988,6 +1997,7 @@
                               ><button
                                 type="button"
                                 role="radio"
+                                tabindex="0"
                                 aria-checked="true"
                                 style="
                                   flex: 1;
@@ -2114,8 +2124,9 @@
                           <td style="padding: 8px; width: 72px">
                             <input
                               id="ka2"
+                              aria-label="Buts de Nébula, manche 2"
+                              inputmode="numeric"
                               value="2"
-                              aria-describedby="ka2-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -2133,8 +2144,9 @@
                           <td style="padding: 8px 0 8px 8px; width: 72px">
                             <input
                               id="kb2"
+                              aria-label="Buts de Kraken, manche 2"
+                              inputmode="numeric"
                               value="4"
-                              aria-describedby="kb2-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -2177,6 +2189,7 @@
                               <button
                                 type="button"
                                 role="radio"
+                                tabindex="0"
                                 aria-checked="true"
                                 style="
                                   flex: 1;
@@ -2195,6 +2208,7 @@
                               ><button
                                 type="button"
                                 role="radio"
+                                tabindex="-1"
                                 aria-checked="false"
                                 style="
                                   flex: 1;
@@ -2321,8 +2335,9 @@
                           <td style="padding: 8px; width: 72px">
                             <input
                               id="ka3"
+                              aria-label="Buts de Nébula, manche 3"
+                              inputmode="numeric"
                               value="5"
-                              aria-describedby="ka3-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -2340,8 +2355,9 @@
                           <td style="padding: 8px 0 8px 8px; width: 72px">
                             <input
                               id="kb3"
+                              aria-label="Buts de Kraken, manche 3"
+                              inputmode="numeric"
                               value="2"
-                              aria-describedby="kb3-aide"
                               style="
                                 width: 100%;
                                 box-sizing: border-box;
@@ -2578,7 +2594,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M15 5l-7 7 7 7" />
+                      <path d="M15 5l-7 7 7 7"></path>
                     </svg>
                   </button>
                   <div style="display: flex; flex-direction: column; line-height: 1.25">
@@ -2638,6 +2654,7 @@
                       <button
                         type="button"
                         role="radio"
+                        tabindex="0"
                         aria-checked="true"
                         style="
                           flex: 1;
@@ -2657,6 +2674,7 @@
                       ><button
                         type="button"
                         role="radio"
+                        tabindex="-1"
                         aria-checked="false"
                         style="
                           flex: 1;
@@ -2717,7 +2735,7 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M6 9l6 6 6-6" />
+                        <path d="M6 9l6 6 6-6"></path>
                       </svg>
                     </button>
                   </div>
@@ -2793,7 +2811,7 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M6 9l6 6 6-6" />
+                        <path d="M6 9l6 6 6-6"></path>
                       </svg>
                     </button>
                   </div>
@@ -2801,7 +2819,7 @@
                     <input
                       type="checkbox"
                       id="reg"
-                      checked
+                      checked=""
                       style="width: 22px; height: 22px; margin: 2px 0 0; accent-color: #1b3f7a"
                     /><label for="reg" style="font-size: 14px"
                       >J’ai lu le <a href="#">règlement du tournoi</a>.</label
@@ -2819,8 +2837,8 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <rect x="5" y="11" width="14" height="9" rx="2" />
-                      <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                      <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg
                     >Check-in le 13 février entre 13:15 et 13:45. Sans check-in, ta place passe à la
                     liste d’attente.
                   </p>
@@ -2908,7 +2926,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M15 5l-7 7 7 7" /></svg
+                      <path d="M15 5l-7 7 7 7"></path></svg
                   ></a>
                   <div style="display: flex; flex-direction: column; line-height: 1.25">
                     <span style="font-size: 16px; font-weight: 700">Mon équipe</span
@@ -2979,7 +2997,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                            <path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
                           >Check-in fait</span
                         >
                       </li>
@@ -3016,8 +3034,8 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <rect x="5" y="11" width="14" height="9" rx="2" />
-                            <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                            <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                            <path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg
                           >En attente</span
                         >
                       </li>
@@ -3054,7 +3072,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                            <path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
                           >Check-in fait</span
                         >
                       </li>
@@ -3074,7 +3092,7 @@
                     <div style="display: flex; gap: 8px">
                       <input
                         aria-label="Lien d’invitation"
-                        readonly
+                        readonly=""
                         value="epickem.app/i/nebula-7Kq2"
                         style="
                           flex: 1;
@@ -3118,7 +3136,7 @@
                         >
                           <path
                             d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
-                          /></svg
+                          ></path></svg
                         >Copier
                       </button>
                     </div>
@@ -3213,7 +3231,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M15 5l-7 7 7 7" />
+                      <path d="M15 5l-7 7 7 7"></path>
                     </svg>
                   </button>
                   <div style="display: flex; flex-direction: column; line-height: 1.25">
@@ -3252,8 +3270,8 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <rect x="5" y="11" width="14" height="9" rx="2" />
-                        <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                        <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg
                       >Fermeture dans 12 min, au coup d’envoi
                     </p>
                     <h1
@@ -3339,7 +3357,7 @@
                           stroke-linejoin="round"
                           aria-hidden="true"
                         >
-                          <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                          <path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
                         >Ton choix</span
                       >
                     </button>
@@ -3377,7 +3395,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M6 12h12" />
+                            <path d="M6 12h12"></path>
                           </svg></button
                         ><span
                           style="
@@ -3413,7 +3431,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M6 12h12M12 6v12" />
+                            <path d="M6 12h12M12 6v12"></path>
                           </svg>
                         </button>
                       </div>
@@ -3446,7 +3464,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M6 12h12" />
+                            <path d="M6 12h12"></path>
                           </svg></button
                         ><span
                           style="
@@ -3482,7 +3500,7 @@
                             stroke-linejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M6 12h12M12 6v12" />
+                            <path d="M6 12h12M12 6v12"></path>
                           </svg>
                         </button>
                       </div>
@@ -3565,8 +3583,8 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <rect x="3" y="5" width="18" height="12" rx="2" />
-                      <path d="M8 21h8" /></svg
+                      <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+                      <path d="M8 21h8"></path></svg
                     >Direct</a
                   ><a
                     href="#"
@@ -3595,7 +3613,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M4 6h6v12H4M10 12h6M16 9v6M16 12h4" /></svg
+                      <path d="M4 6h6v12H4M10 12h6M16 9v6M16 12h4"></path></svg
                     >Pronostics</a
                   ><a
                     href="#"
@@ -3623,7 +3641,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M6 20V12M12 20V6M18 20v-5" /></svg
+                      <path d="M6 20V12M12 20V6M18 20v-5"></path></svg
                     >Classements</a
                   ><a
                     href="#"
@@ -3651,9 +3669,9 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <circle cx="9" cy="9" r="3" />
-                      <circle cx="17" cy="10" r="2.5" />
-                      <path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4" /></svg
+                      <circle cx="9" cy="9" r="3"></circle>
+                      <circle cx="17" cy="10" r="2.5"></circle>
+                      <path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"></path></svg
                     >Groupes</a
                   >
                 </nav>
@@ -3716,7 +3734,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M15 5l-7 7 7 7" /></svg
+                      <path d="M15 5l-7 7 7 7"></path></svg
                   ></a>
                   <div style="display: flex; flex-direction: column; line-height: 1.25">
                     <span style="font-size: 16px; font-weight: 700">Pick’em</span
@@ -3806,7 +3824,7 @@
                           stroke-linejoin="round"
                           aria-hidden="true"
                         >
-                          <path d="M6 9l6 6 6-6" />
+                          <path d="M6 9l6 6 6-6"></path>
                         </svg>
                       </button>
                     </div>
@@ -3843,6 +3861,7 @@
                       <button
                         type="button"
                         role="radio"
+                        tabindex="-1"
                         aria-checked="false"
                         style="
                           flex: 1;
@@ -3864,6 +3883,7 @@
                       ><button
                         type="button"
                         role="radio"
+                        tabindex="0"
                         aria-checked="true"
                         style="
                           flex: 1;
@@ -3892,7 +3912,7 @@
                           stroke-linejoin="round"
                           aria-hidden="true"
                         >
-                          <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                          <path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
                         >Non
                       </button>
                     </div>
@@ -3941,7 +3961,7 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                        <path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
                       >Répondu : kaz_42</span
                     >
                   </section>
@@ -4027,8 +4047,8 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <rect x="3" y="5" width="18" height="12" rx="2" />
-                      <path d="M8 21h8" /></svg
+                      <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+                      <path d="M8 21h8"></path></svg
                     >Direct</a
                   ><a
                     href="#"
@@ -4057,7 +4077,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M4 6h6v12H4M10 12h6M16 9v6M16 12h4" /></svg
+                      <path d="M4 6h6v12H4M10 12h6M16 9v6M16 12h4"></path></svg
                     >Pronostics</a
                   ><a
                     href="#"
@@ -4085,7 +4105,7 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M6 20V12M12 20V6M18 20v-5" /></svg
+                      <path d="M6 20V12M12 20V6M18 20v-5"></path></svg
                     >Classements</a
                   ><a
                     href="#"
@@ -4113,9 +4133,9 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <circle cx="9" cy="9" r="3" />
-                      <circle cx="17" cy="10" r="2.5" />
-                      <path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4" /></svg
+                      <circle cx="9" cy="9" r="3"></circle>
+                      <circle cx="17" cy="10" r="2.5"></circle>
+                      <path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"></path></svg
                     >Groupes</a
                   >
                 </nav>
@@ -4254,8 +4274,7 @@
                       20, 40.
                     </p>
                   </div>
-                  <div
-                    role="tablist"
+                  <nav
                     aria-label="Affichage de l’arbre"
                     style="
                       display: inline-flex;
@@ -4265,10 +4284,9 @@
                       border-radius: 10px;
                     "
                   >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected="true"
+                    <a
+                      href="#Spectateur-arbre"
+                      aria-current="page"
                       style="
                         min-height: 40px;
                         padding: 0 14px;
@@ -4283,9 +4301,12 @@
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
                         font-weight: 700;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        text-decoration: none;
                       "
-                    >
-                      <svg
+                      ><svg
                         width="18"
                         height="18"
                         viewBox="0 0 24 24"
@@ -4297,7 +4318,7 @@
                         aria-hidden="true"
                       >
                         <path d="M4 5h5v5H4zM4 14h5v5H4zM9 7.5h4v9H9M13 12h7" /></svg
-                      >Arbre</button
+                      >Arbre</a
                     ><a
                       href="#Spectateur-arbre-liste"
                       style="
@@ -4335,7 +4356,7 @@
                         <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg
                       >Liste par tour</a
                     >
-                  </div>
+                  </nav>
                 </div>
                 <div style="overflow-x: auto">
                   <div
@@ -5343,8 +5364,7 @@
                       tour. Équivalente pour les lecteurs d’écran et au zoom 200 %.
                     </p>
                   </div>
-                  <div
-                    role="tablist"
+                  <nav
                     aria-label="Affichage de l’arbre"
                     style="
                       display: inline-flex;
@@ -5388,10 +5408,9 @@
                       >
                         <path d="M4 5h5v5H4zM4 14h5v5H4zM9 7.5h4v9H9M13 12h7" /></svg
                       >Arbre</a
-                    ><button
-                      type="button"
-                      role="tab"
-                      aria-selected="true"
+                    ><a
+                      href="#Spectateur-arbre-liste"
+                      aria-current="page"
                       style="
                         min-height: 40px;
                         padding: 0 14px;
@@ -5406,9 +5425,12 @@
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
                         font-weight: 700;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        text-decoration: none;
                       "
-                    >
-                      <svg
+                      ><svg
                         width="18"
                         height="18"
                         viewBox="0 0 24 24"
@@ -5420,9 +5442,9 @@
                         aria-hidden="true"
                       >
                         <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg
-                      >Liste par tour
-                    </button>
-                  </div>
+                      >Liste par tour</a
+                    >
+                  </nav>
                 </div>
                 <div style="overflow-x: auto">
                   <table
@@ -5933,9 +5955,17 @@
                     "
                     >epickem</span
                   >
-                  <span style="font-size: 15px; color: #a3a7ae"
-                    >Open d’hiver 2027, demi-finales</span
+                  <h1
+                    style="
+                      margin: 0;
+                      font-size: 15px;
+                      font-weight: 400;
+                      line-height: 1.5;
+                      color: #a3a7ae;
+                    "
                   >
+                    Open d’hiver 2027, demi-finales
+                  </h1>
                   <span style="font-size: 15px; font-variant-numeric: tabular-nums; color: #a3a7ae"
                     >21:14</span
                   >
@@ -5979,7 +6009,7 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <circle cx="12" cy="12" r="4" /></svg
+                        <circle cx="12" cy="12" r="4"></circle></svg
                       >En direct, manche 3 sur 3
                     </p>
                     <div
@@ -6239,7 +6269,7 @@
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
     <script>
       (function () {
@@ -6271,6 +6301,46 @@
         document.addEventListener("click", function (e) {
           var a = e.target.closest('a[href="#"]');
           if (a) e.preventDefault();
+        });
+        function pick(t) {
+          var g = t.closest('[role="radiogroup"]');
+          if (!g) return;
+          var cur = g.querySelector('[role="radio"][aria-checked="true"]');
+          if (!cur || cur === t) {
+            if (cur) cur.focus();
+            return;
+          }
+          var st = cur.getAttribute("style");
+          cur.setAttribute("style", t.getAttribute("style"));
+          t.setAttribute("style", st);
+          var ic = cur.querySelector("svg");
+          if (ic) t.insertBefore(ic, t.firstChild);
+          cur.setAttribute("aria-checked", "false");
+          cur.tabIndex = -1;
+          t.setAttribute("aria-checked", "true");
+          t.tabIndex = 0;
+          t.focus();
+        }
+        document.addEventListener("click", function (e) {
+          var r = e.target.closest('[role="radio"]');
+          if (r) pick(r);
+        });
+        document.addEventListener("keydown", function (e) {
+          var r = e.target.closest && e.target.closest('[role="radio"]');
+          if (!r) return;
+          var k = e.key,
+            d =
+              k === "ArrowRight" || k === "ArrowDown"
+                ? 1
+                : k === "ArrowLeft" || k === "ArrowUp"
+                  ? -1
+                  : 0;
+          if (!d) return;
+          e.preventDefault();
+          var all = Array.prototype.slice.call(
+            r.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]'),
+          );
+          pick(all[(all.indexOf(r) + d + all.length) % all.length]);
         });
         window.addEventListener("hashchange", show);
         show();
