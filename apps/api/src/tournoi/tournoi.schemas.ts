@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { z } from "zod";
 import { TournoiLieu, TournoiVisibilite, ModeParticipant, ModePronostic } from "@prisma/client";
 
@@ -18,7 +17,7 @@ const ModePronosticSchema = z.enum([
 // Query params schema for listing
 export const TournoiListQuerySchema = z.object({
   skip: z.coerce.number().int().nonnegative().optional(),
-  take: z.coerce.number().int().positive().max(100).optional(),
+  take: z.coerce.number().int().positive().max(100).optional().default(20),
   jeuId: z.string().cuid().optional(),
   visibilite: TournoiVisibiliteSchema.optional(),
   statut: z.enum(["DRAFT", "UPCOMING", "LIVE", "COMPLETED", "ARCHIVED"]).optional(),
@@ -30,7 +29,7 @@ export type TournoiListQuery = z.infer<typeof TournoiListQuerySchema>;
  * Validation des invariants inter-champs pour les tournois.
  * Utilisée dans les superRefine de CreateTournoiInputSchema et UpdateTournoiInputSchema.
  * @param input Données du tournoi (partiellement remplies dans le cas d'une mise à jour)
- * @param ctx Contexte de validation Zod (type any utilisé par Zod SuperRefine)
+ * @param ctx Contexte de validation Zod
  */
 function validateTournoiCrossFields(
   input: {
@@ -40,13 +39,11 @@ function validateTournoiCrossFields(
     commenceAt?: unknown;
     termineAt?: unknown;
   },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ctx: any,
+  ctx: z.RefinementCtx,
 ): void {
   // Check EQUIPE mode team sizes
   if (input.modeParticipant === ModeParticipant.EQUIPE) {
     if (!input.tailleEquipeMin) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["tailleEquipeMin"],
@@ -54,7 +51,6 @@ function validateTournoiCrossFields(
       });
     }
     if (!input.tailleEquipeMax) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["tailleEquipeMax"],
@@ -69,7 +65,6 @@ function validateTournoiCrossFields(
     input.tailleEquipeMax &&
     (input.tailleEquipeMin as number) > (input.tailleEquipeMax as number)
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["tailleEquipeMin"],
@@ -83,7 +78,6 @@ function validateTournoiCrossFields(
     input.termineAt &&
     (input.commenceAt as Date) >= (input.termineAt as Date)
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["commenceAt"],
