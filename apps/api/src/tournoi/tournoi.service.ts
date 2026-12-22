@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents, @typescript-eslint/no-unsafe-return */
 import {
   Injectable,
   ConflictException,
@@ -94,6 +93,28 @@ export class TournoiService {
       );
     }
 
+    // Merge the update with existing tournament to get the final state
+    const merged: Tournoi = {
+      ...tournoi,
+      nom: input.nom ?? tournoi.nom,
+      slug: input.slug ?? tournoi.slug,
+      lieu: input.lieu ?? tournoi.lieu,
+      visibilite: input.visibilite ?? tournoi.visibilite,
+      description: input.description !== undefined ? input.description : tournoi.description,
+      reglement: input.reglement !== undefined ? input.reglement : tournoi.reglement,
+      modeParticipant: input.modeParticipant ?? tournoi.modeParticipant,
+      modePronostic: input.modePronostic ?? tournoi.modePronostic,
+      tailleEquipeMin:
+        input.tailleEquipeMin !== undefined ? input.tailleEquipeMin : tournoi.tailleEquipeMin,
+      tailleEquipeMax:
+        input.tailleEquipeMax !== undefined ? input.tailleEquipeMax : tournoi.tailleEquipeMax,
+      commenceAt: input.commenceAt ?? tournoi.commenceAt,
+      termineAt: input.termineAt ?? tournoi.termineAt,
+    };
+
+    // ✅ VALIDATE BEFORE WRITING TO DATABASE
+    this.validateTournoiInvariants(merged);
+
     try {
       const updated = await this.prisma.tournoi.update({
         where: { id },
@@ -112,9 +133,6 @@ export class TournoiService {
           ...(input.termineAt !== undefined && { termineAt: input.termineAt }),
         },
       });
-
-      // Validate cross-field invariants on the final state
-      this.validateTournoiInvariants(updated);
 
       return updated;
     } catch (error) {

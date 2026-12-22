@@ -46,6 +46,6 @@
     "eslint": "catalog:",
     "prisma": "catalog:",
     "typescript": "catalog:",
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
   }
 }

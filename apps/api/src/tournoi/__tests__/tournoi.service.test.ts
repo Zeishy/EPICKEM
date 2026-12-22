@@ -318,6 +318,9 @@ describe("TournoiService", () => {
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
       ).rejects.toThrow(ConflictException);
+
+      // ✅ CRITICAL: update should NOT be called when validation fails
+      expect(prismaService.tournoi.update).not.toHaveBeenCalled();
     });
 
     it("should reject PATCH with tailleEquipeMin > tailleEquipeMax", async () => {
@@ -340,6 +343,9 @@ describe("TournoiService", () => {
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
       ).rejects.toThrow(ConflictException);
+
+      // ✅ CRITICAL: update should NOT be called when validation fails
+      expect(prismaService.tournoi.update).not.toHaveBeenCalled();
     });
 
     it("should reject PATCH with commenceAt >= termineAt", async () => {
@@ -357,6 +363,9 @@ describe("TournoiService", () => {
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
       ).rejects.toThrow(ConflictException);
+
+      // ✅ CRITICAL: update should NOT be called when validation fails
+      expect(prismaService.tournoi.update).not.toHaveBeenCalled();
     });
 
     it("should allow valid PATCH with partial EQUIPE team sizes if existing state is valid", async () => {
@@ -379,6 +388,90 @@ describe("TournoiService", () => {
       const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
 
       expect(result.nom).toBe("Updated Name");
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
+    });
+
+    it("should reject PATCH that sets termineAt before commenceAt", async () => {
+      const input: UpdateTournoiInput = {
+        termineAt: new Date("2024-12-20"), // Before commenceAt (2024-12-25)
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(mockTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...mockTournoi,
+        termineAt: new Date("2024-12-20"),
+      });
+
+      await expect(
+        tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
+      ).rejects.toThrow(ConflictException);
+
+      // ✅ CRITICAL: update should NOT be called when validation fails
+      expect(prismaService.tournoi.update).not.toHaveBeenCalled();
+    });
+
+    it("should reject PATCH that removes tailleEquipeMin when in EQUIPE mode", async () => {
+      const equipesTournoi = {
+        ...mockTournoi,
+        modeParticipant: ModeParticipant.EQUIPE,
+        tailleEquipeMin: 2,
+        tailleEquipeMax: 4,
+      };
+      const input: UpdateTournoiInput = {
+        tailleEquipeMin: null,
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(equipesTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...equipesTournoi,
+        tailleEquipeMin: null,
+      });
+
+      await expect(
+        tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
+      ).rejects.toThrow(ConflictException);
+
+      // ✅ CRITICAL: update should NOT be called when validation fails
+      expect(prismaService.tournoi.update).not.toHaveBeenCalled();
+    });
+
+    it("should allow PATCH that sets description and reglement to null", async () => {
+      const input: UpdateTournoiInput = {
+        description: null,
+        reglement: null,
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(mockTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...mockTournoi,
+        description: null,
+        reglement: null,
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.description).toBeNull();
+      expect(result.reglement).toBeNull();
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
+    });
+
+    it("should allow PATCH with both commenceAt and termineAt if dates are valid", async () => {
+      const input: UpdateTournoiInput = {
+        commenceAt: new Date("2024-12-25"),
+        termineAt: new Date("2024-12-27"),
+      };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(mockTournoi);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...mockTournoi,
+        commenceAt: new Date("2024-12-25"),
+        termineAt: new Date("2024-12-27"),
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.commenceAt).toEqual(new Date("2024-12-25"));
+      expect(result.termineAt).toEqual(new Date("2024-12-27"));
       expect(prismaService.tournoi.update).toHaveBeenCalled();
     });
   });
