@@ -22,13 +22,9 @@ export class OptionalJwtAuthGuard extends AuthGuard("jwt") {
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override handleRequest(err: any, user: any, _info: any, _context: any, _status: any) {
-    // If there's an error from the strategy (e.g., invalid token), throw it
-    // But if there's no error and no user (i.e., no token was provided), just return undefined
+    // JWT errors (expiration, invalid signature, etc.) are treated as missing tokens
+    // Return undefined instead of throwing to allow optional authentication
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return err
-      ? (() => {
-          throw err;
-        })()
-      : user || undefined;
+    return user || undefined;
   }
 }
