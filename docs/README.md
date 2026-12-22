@@ -9,6 +9,7 @@ Bienvenue dans la documentation d'EPICKEM. Les pages sont écrites en Markdown d
 | [Connecteurs](connecteurs/README.md)      | Contributeurs          | Sources externes de tournois (start.gg) : accès, limites, données  |
 | [Décisions d'architecture](adr/README.md) | Contributeurs, jury    | Contexte, options, choix retenu et conséquences de chaque décision |
 | [Accessibilité](accessibilite/README.md)  | Tout le monde          | Engagements WCAG 2.2 AA et ce qui est déjà en place                |
+| [Identité](identite/README.md)            | Tout le monde          | Charte graphique, logo et design tokens                            |
 
 ## Contribuer à la documentation
 
