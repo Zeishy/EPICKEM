@@ -34,7 +34,7 @@ L'ADR-003 établit que **les résultats sont la source de vérité** et que tout
 
 ### 2. Garanties de livraison : Fire-and-Forget avec isolation des abonnés
 
-**Choix :** L'événement est émis via `emitAsync()` + `Promise.allSettled()`. Les abonnés s'exécutent **en parallèle** ; l'échec d'un abonné **ne fait pas échouer** l'émission ni les autres abonnés.
+**Choix :** L'événement est émis en énumérant les `listeners()` directement et en les appelant via `Promise.allSettled()`. Les abonnés s'exécutent **en parallèle** ; l'échec d'un abonné **ne fait pas échouer** l'émission ni les autres abonnés.
 
 **Garantie exacte :** Au plus une fois (at-most-once). L'événement est tué si le processus meure avant la fin de `Promise.allSettled()`.
 
@@ -76,8 +76,9 @@ L'ADR-003 établit que **les résultats sont la source de vérité** et que tout
 interface MatchResultRecorded {
   eventType: "MatchResultRecorded";
   eventId: string; // UUID
-  timestamp: Date;
+  timestamp: Date; // Date; sérialisée en ISO 8601 lors de la transmission JSON
   matchId: string; // Clé d'accès aux manches et résultats en BD
+  tournamentId: string; // Identifiant du tournoi concerné
   authorUserId: string;
   isCorrection: boolean;
   correctionReason?: string;

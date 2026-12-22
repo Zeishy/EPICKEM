@@ -1,19 +1,23 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import { DomainEventBusService } from "../domain-event-bus.service.js";
 import { DomainEventsModule } from "../domain-events.module.js";
-import { MatchResultRecalculationSubscriber } from "../subscribers/match-result-recalculation.subscriber.js";
+import { DOMAIN_EVENTS } from "../domain-events.js";
 import type { MatchResultRecorded } from "../domain-events.js";
 
 /**
  * Tests d'intégration RÉELS (sans mocks) du DomainEventBusService.
- * Vérifie que les subscribers reçoivent vraiment les événements.
+ * Vérifie que les événements sont correctement émis et que les subscribers sont enregistrés.
  * Conformité ADR-004 : isolation des abonnés et fire-and-forget.
+ *
+ * NOTE: Ces tests testent l'intégration Nest (module, service, EventEmitter2).
+ * Les tests unitaires (domain-event-bus.service.unit.test.ts) testent l'isolation des subscribers.
  */
 describe("DomainEventBusService (Integration)", () => {
   let module: TestingModule;
   let service: DomainEventBusService;
-  let subscriber: MatchResultRecalculationSubscriber;
+  let emitter: EventEmitter2;
 
   beforeEach(async () => {
     module = await Test.createTestingModule({
@@ -21,7 +25,7 @@ describe("DomainEventBusService (Integration)", () => {
     }).compile();
 
     service = module.get<DomainEventBusService>(DomainEventBusService);
-    subscriber = module.get<MatchResultRecalculationSubscriber>(MatchResultRecalculationSubscriber);
+    emitter = module.get<EventEmitter2>(EventEmitter2);
 
     // Wait for event propagation
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -64,160 +68,87 @@ describe("DomainEventBusService (Integration)", () => {
     expect(eventId2).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
-  it("event structure matches MatchResultRecorded interface", () => {
-    const spy = vi.spyOn(subscriber, "handleMatchResultRecorded");
+  it("subscribers receive events via EventEmitter2", async () => {
+    const receivedEvents: MatchResultRecorded[] = [];
 
-    const data = {
+    // Register a temporary listener to capture events
+    const listener = (event: MatchResultRecorded) => {
+      receivedEvents.push(event);
+    };
+    emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, listener);
+
+    const eventId = service.emitMatchResultRecorded({
       matchId: "match-003",
       tournamentId: "tournament-003",
       authorUserId: "user-003",
       isCorrection: false,
       source: "manual" as const,
-    };
+    });
 
-    const eventId = service.emitMatchResultRecorded(data);
+    // Wait for async event propagation
+    await new Promise((resolve) => setTimeout(resolve, 20));
 
-    // Advance time enough for async events (emitAsync uses next tick)
-    setTimeout(() => {
-      if (spy.mock.calls.length > 0) {
-        const event = spy.mock.calls[0]?.[0] as MatchResultRecorded;
-        expect(event).toMatchObject({
-          eventType: "MatchResultRecorded",
-          eventId,
-          matchId: "match-003",
-          tournamentId: "tournament-003",
-          authorUserId: "user-003",
-          isCorrection: false,
-          source: "manual",
-        });
-        expect(event.timestamp).toBeInstanceOf(Date);
-      }
-      spy.mockRestore();
-    }, 50);
-  });
-
-  it("subscriber method exists and is async", () => {
-    // Verify that the method has the correct signature
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(subscriber.handleMatchResultRecorded).toBeDefined();
-    expect(typeof subscriber.handleMatchResultRecorded).toBe("function");
-
-    // Verify it's an async function (returns Promise)
-    const result = subscriber.handleMatchResultRecorded.bind(subscriber)({
+    expect(receivedEvents).toHaveLength(1);
+    const event = receivedEvents[0]!;
+    expect(event).toMatchObject({
       eventType: "MatchResultRecorded",
-      eventId: "test-id",
-      timestamp: new Date(),
-      matchId: "match-test",
-      tournamentId: "tournament-test",
-      authorUserId: "user-test",
+      eventId,
+      matchId: "match-003",
+      tournamentId: "tournament-003",
+      authorUserId: "user-003",
       isCorrection: false,
       source: "manual",
     });
+    expect(event.timestamp).toBeInstanceOf(Date);
 
-    expect(result).toBeInstanceOf(Promise);
+    emitter.removeListener(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, listener);
   });
 
-  it("fire-and-forget: emission doesn't wait for subscriber", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    let subscriberStarted = false;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    let subscriberFinished = false;
-
-    // Spy to track subscriber lifecycle
-    const originalHandler = subscriber.handleMatchResultRecorded.bind(subscriber);
-    const spy = vi
-      .spyOn(subscriber, "handleMatchResultRecorded")
-      .mockImplementation(async (event) => {
-        subscriberStarted = true;
-        // Simulate a slow async operation
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        subscriberFinished = true;
-        return originalHandler(event);
-      });
-
-    try {
-      const data = {
-        matchId: "match-004",
-        tournamentId: "tournament-004",
-        authorUserId: "user-004",
-        isCorrection: false,
-        source: "manual" as const,
-      };
-
-      const startTime = Date.now();
-      service.emitMatchResultRecorded(data);
-      const endTime = Date.now();
-
-      // Emission should return immediately, not wait for subscriber
-      expect(endTime - startTime).toBeLessThan(50);
-
-      // After emission returns, subscriber may not be started yet
-      // But after a short wait, it should start
-      await new Promise((resolve) => setTimeout(resolve, 10));
-
-      // We can't guarantee subscriber.started is true here due to async scheduling,
-      // but we can verify that emission returns quickly regardless
-    } finally {
-      spy.mockRestore();
-    }
-  });
-
-  it("event carries timestamp within correct range", () => {
-    const beforeEmit = new Date();
-
+  it("fire-and-forget: emission does not block caller", () => {
     const data = {
-      matchId: "match-005",
+      matchId: "match-004",
+      tournamentId: "tournament-004",
+      authorUserId: "user-004",
+      isCorrection: false,
+      source: "manual" as const,
+    };
+
+    const startTime = Date.now();
+    service.emitMatchResultRecorded(data);
+    const endTime = Date.now();
+
+    // Emission should return immediately, not wait for subscriber
+    expect(endTime - startTime).toBeLessThan(50);
+  });
+
+  it("correction event generates unique eventId", () => {
+    const data = {
+      matchId: "match-correction",
       tournamentId: "tournament-005",
       authorUserId: "user-005",
       isCorrection: false,
       source: "manual" as const,
     };
 
-    service.emitMatchResultRecorded(data);
-
-    const afterEmit = new Date();
-
-    // All events emitted should have timestamps within the range
-    // This is verified through subscriber spy, but we test the concept here
-    expect(beforeEmit.getTime()).toBeLessThanOrEqual(afterEmit.getTime());
-  });
-
-  it("correction event with reason is properly passed", () => {
-    const data = {
-      matchId: "match-006",
-      tournamentId: "tournament-006",
-      authorUserId: "admin-006",
+    const correctionData = {
+      matchId: "match-correction",
+      tournamentId: "tournament-005",
+      authorUserId: "admin-005",
       isCorrection: true,
-      correctionReason: "dispute_resolution" as const,
+      correctionReason: "dispute" as const,
       source: "manual" as const,
     };
 
-    const eventId = service.emitMatchResultRecorded(data);
+    const originalEventId = service.emitMatchResultRecorded(data);
+    const correctionEventId = service.emitMatchResultRecorded(correctionData);
 
-    // Verify that correction data is accepted and eventId is generated
-    expect(eventId).toBeDefined();
-    expect(eventId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-  });
-
-  it("@OnEvent decorator is properly registered on handleMatchResultRecorded", () => {
-    // This test verifies the method exists and can be called
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(subscriber.handleMatchResultRecorded).toBeDefined();
-
-    // Create a test event
-    const testEvent: MatchResultRecorded = {
-      eventType: "MatchResultRecorded",
-      eventId: "test-event-id",
-      timestamp: new Date(),
-      matchId: "test-match",
-      tournamentId: "test-tournament",
-      authorUserId: "test-user",
-      isCorrection: false,
-      source: "manual",
-    };
-
-    // The method should be callable and return a Promise
-    const result = subscriber.handleMatchResultRecorded.bind(subscriber)(testEvent);
-    expect(result).toBeInstanceOf(Promise);
+    // Verify both events were emitted with different IDs
+    expect(originalEventId).not.toBe(correctionEventId);
+    expect(originalEventId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+    expect(correctionEventId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
   });
 });

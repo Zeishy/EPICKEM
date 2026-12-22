@@ -1,445 +1,157 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-argument,@typescript-eslint/no-explicit-any */
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import { DomainEventBusService } from "../domain-event-bus.service.js";
 import type { MatchResultRecorded } from "../domain-events.js";
 import { DOMAIN_EVENTS } from "../domain-events.js";
 
 /**
  * Tests unitaires du DomainEventBusService.
- * Tests directs sans NestJS TestingModule pour éviter les problèmes d'injection.
+ * Utilise des vrais EventEmitter2 pour l'isolation garantie.
+ * Tests de livraison et d'isolation réels (pas de mocks sur EventEmitter).
+ * Conformité ADR-004 : isolation via Promise.allSettled()
  */
-describe("DomainEventBusService", () => {
+describe("DomainEventBusService (Unit Tests with Real EventEmitter2)", () => {
   let service: DomainEventBusService;
-  let mockEmitAsync: ReturnType<typeof vi.fn>;
+  let emitter: EventEmitter2;
 
   beforeEach(() => {
-    // Create a mock EventEmitter2 object
-    mockEmitAsync = vi.fn().mockResolvedValue([]);
-
-    const mockEventEmitter = {
-      emitAsync: mockEmitAsync,
-      on: vi.fn(),
-      once: vi.fn(),
-      off: vi.fn(),
-    };
-
-    // Create service with mock directly (bypassing NestJS DI)
-
-    service = new DomainEventBusService(mockEventEmitter as any);
+    emitter = new EventEmitter2();
+    service = new DomainEventBusService(emitter);
   });
 
-  it("should emit event with minimal required fields", () => {
-    const data = {
-      matchId: "match-001",
-      tournamentId: "tournament-001",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    const eventId = service.emitMatchResultRecorded(data);
-
-    // Verify eventId format
-    expect(eventId).toBeDefined();
-    expect(eventId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-
-    // Verify emitAsync was called once
-    expect(mockEmitAsync).toHaveBeenCalledOnce();
-
-    const call = mockEmitAsync.mock.calls[0];
-    expect(call?.[0]).toBe(DOMAIN_EVENTS.MATCH_RESULT_RECORDED);
-
-    // Verify event structure
-    const event = call?.[1] as MatchResultRecorded;
-    expect(event).toMatchObject({
-      eventType: "MatchResultRecorded",
-      eventId,
-      matchId: "match-001",
-      tournamentId: "tournament-001",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual",
-    });
-  });
-
-  it("should generate unique eventId for each emission", () => {
-    const data = {
-      matchId: "match-001",
-      tournamentId: "tournament-001",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    const eventId1 = service.emitMatchResultRecorded(data);
-    const eventId2 = service.emitMatchResultRecorded(data);
-
-    expect(eventId1).not.toBe(eventId2);
-    expect(eventId1).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-    expect(eventId2).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-  });
-
-  it("should include timestamp in emitted event", () => {
-    const beforeEmit = new Date();
-    const data = {
-      matchId: "match-001",
-      tournamentId: "tournament-001",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const afterEmit = new Date();
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.timestamp).toBeInstanceOf(Date);
-    expect(event.timestamp.getTime()).toBeGreaterThanOrEqual(beforeEmit.getTime());
-    expect(event.timestamp.getTime()).toBeLessThanOrEqual(afterEmit.getTime());
-  });
-
-  it("should return immediately without awaiting subscribers", () => {
-    const data = {
-      matchId: "match-001",
-      tournamentId: "tournament-001",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    const result = service.emitMatchResultRecorded(data);
-
-    // Method returns string directly (not a Promise)
-    expect(typeof result).toBe("string");
-    expect(result).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-  });
-
-  it("should emit correction event without reason", () => {
-    const data = {
-      matchId: "match-002",
-      tournamentId: "tournament-002",
-      authorUserId: "admin-001",
-      isCorrection: true,
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.isCorrection).toBe(true);
-    expect(event.correctionReason).toBeUndefined();
-  });
-
-  it("should emit correction event with reason", () => {
-    const data = {
-      matchId: "match-003",
-      tournamentId: "tournament-003",
-      authorUserId: "admin-001",
-      isCorrection: true,
-      correctionReason: "dispute_resolution",
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.isCorrection).toBe(true);
-    expect(event.correctionReason).toBe("dispute_resolution");
-  });
-
-  it("should not include reason when isCorrection is false", () => {
-    const data = {
-      matchId: "match-004",
-      tournamentId: "tournament-004",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.isCorrection).toBe(false);
-    expect(event.correctionReason).toBeUndefined();
-  });
-
-  // Source variations
-  it("should emit event with source: manual", () => {
-    const data = {
-      matchId: "match-manual",
-      tournamentId: "tournament-manual",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("manual");
-  });
-
-  it("should emit event with source: participant_declaration", () => {
-    const data = {
-      matchId: "match-participant",
-      tournamentId: "tournament-participant",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "participant_declaration" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("participant_declaration");
-  });
-
-  it("should emit event with source: file_import", () => {
-    const data = {
-      matchId: "match-file",
-      tournamentId: "tournament-file",
-      authorUserId: "user-001",
-      isCorrection: false,
-      source: "file_import" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("file_import");
-  });
-
-  it("should emit event with source: startgg_sync", () => {
-    const data = {
-      matchId: "match-startgg",
-      tournamentId: "tournament-startgg",
-      authorUserId: "system",
-      isCorrection: false,
-      source: "startgg_sync" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("startgg_sync");
-  });
-
-  // Author variations
-  it("should emit event when authorUserId is admin", () => {
-    const data = {
-      matchId: "match-005",
-      tournamentId: "tournament-005",
-      authorUserId: "admin-user-001",
-      isCorrection: false,
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.authorUserId).toBe("admin-user-001");
-  });
-
-  it("should emit event when authorUserId is system", () => {
-    const data = {
-      matchId: "match-006",
-      tournamentId: "tournament-006",
-      authorUserId: "system",
-      isCorrection: false,
-      source: "startgg_sync" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.authorUserId).toBe("system");
-  });
-
-  it("should emit event when authorUserId is participant", () => {
-    const data = {
-      matchId: "match-007",
-      tournamentId: "tournament-007",
-      authorUserId: "participant-001",
-      isCorrection: false,
-      source: "participant_declaration" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.authorUserId).toBe("participant-001");
-  });
-
-  // Combinations
-  it("should handle correction from startgg_sync with reason", () => {
-    const data = {
-      matchId: "match-008",
-      tournamentId: "tournament-008",
-      authorUserId: "system",
-      isCorrection: true,
-      correctionReason: "sync_startgg",
-      source: "startgg_sync" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("startgg_sync");
-    expect(event.isCorrection).toBe(true);
-    expect(event.correctionReason).toBe("sync_startgg");
-    expect(event.authorUserId).toBe("system");
-  });
-
-  it("should handle file import without correction", () => {
-    const data = {
-      matchId: "match-009",
-      tournamentId: "tournament-009",
-      authorUserId: "admin-001",
-      isCorrection: false,
-      source: "file_import" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    expect(event.source).toBe("file_import");
-    expect(event.isCorrection).toBe(false);
-    expect(event.correctionReason).toBeUndefined();
-  });
-
-  it("should maintain event structure with all required fields", () => {
-    const data = {
-      matchId: "match-012",
-      tournamentId: "tournament-012",
-      authorUserId: "user-001",
-      isCorrection: true,
-      correctionReason: "admin_correction",
-      source: "manual" as const,
-    };
-
-    service.emitMatchResultRecorded(data);
-
-    const call = mockEmitAsync.mock.calls[0];
-    const event = call?.[1] as MatchResultRecorded;
-
-    // Verify all fields are present and correct
-    expect(event.eventType).toBe("MatchResultRecorded");
-    expect(event.eventId).toBeDefined();
-    expect(event.timestamp).toBeInstanceOf(Date);
-    expect(event.matchId).toBe("match-012");
-    expect(event.tournamentId).toBe("tournament-012");
-    expect(event.authorUserId).toBe("user-001");
-    expect(event.isCorrection).toBe(true);
-    expect(event.correctionReason).toBe("admin_correction");
-    expect(event.source).toBe("manual");
-  });
-
-  /**
-   * Tests d'intégration avec abonnés réels (via spy)
-   * Vérifient que les abonnés reçoivent vraiment l'événement
-   * et que le branchement fonctionne comme prévu
-   */
-  describe("Subscriber notification (integration with spy)", () => {
-    it("should call subscriber when event is emitted", async () => {
-      // Create a real subscriber handler with spy
-      const handleMatchResultRecorded = vi.fn();
-
-      // Create a mock EventEmitter that calls the handler directly
-      const realResults: PromiseLike<void>[] = [];
-      const mockEmitAsync = vi
-        .fn()
-        .mockImplementation((_eventName: string, _event: MatchResultRecorded): any => {
-          // Simulate EventEmitter2 calling the handler and returning a Promise
-          realResults.push(Promise.resolve().then(() => handleMatchResultRecorded(_event)));
-          return Promise.resolve(realResults);
-        });
-
-      const mockEventEmitter: any = {
-        emitAsync: mockEmitAsync,
-        on: vi.fn(),
-        once: vi.fn(),
-        off: vi.fn(),
-      };
-
-      const testService = new DomainEventBusService(mockEventEmitter);
-
+  describe("Event generation", () => {
+    it("should return valid UUID for emitted event", () => {
       const data = {
-        matchId: "match-spy-001",
-        tournamentId: "tournament-spy-001",
+        matchId: "match-001",
+        tournamentId: "tournament-001",
         authorUserId: "user-001",
         isCorrection: false,
         source: "manual" as const,
       };
 
-      const eventId = testService.emitMatchResultRecorded(data);
+      const eventId = service.emitMatchResultRecorded(data);
 
-      // Wait for async processing
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(eventId).toBeDefined();
+      expect(eventId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+    });
 
-      // Verify subscriber was called with correct data
-      expect(handleMatchResultRecorded).toHaveBeenCalledOnce();
+    it("should generate unique eventId for each emission", () => {
+      const data = {
+        matchId: "match-001",
+        tournamentId: "tournament-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
 
-      const receivedEvent = handleMatchResultRecorded.mock.calls[0]?.[0] as MatchResultRecorded;
-      expect(receivedEvent).toMatchObject({
+      const eventId1 = service.emitMatchResultRecorded(data);
+      const eventId2 = service.emitMatchResultRecorded(data);
+
+      expect(eventId1).not.toBe(eventId2);
+      expect(eventId1).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      expect(eventId2).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+    });
+
+    it("should return immediately without awaiting subscribers", () => {
+      let subscriberCalled = false;
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, () => {
+        // Subscriber runs async but we don't await it
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        new Promise((resolve) => setTimeout(resolve, 100)).then(() => {
+          subscriberCalled = true;
+        });
+      });
+
+      const data = {
+        matchId: "match-001",
+        tournamentId: "tournament-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      const start = Date.now();
+      service.emitMatchResultRecorded(data);
+      const duration = Date.now() - start;
+
+      // Emission should return immediately (< 50ms)
+      expect(duration).toBeLessThan(50);
+      // Subscriber hasn't executed yet
+      expect(subscriberCalled).toBe(false);
+    });
+  });
+
+  describe("Subscriber notification", () => {
+    it("should deliver event to subscriber with correct structure", async () => {
+      const handler = vi.fn();
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, handler);
+
+      const data = {
+        matchId: "match-001",
+        tournamentId: "tournament-001",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      const eventId = service.emitMatchResultRecorded(data);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(handler).toHaveBeenCalledOnce();
+      const event = handler.mock.calls[0]?.[0] as MatchResultRecorded;
+
+      expect(event).toMatchObject({
         eventType: "MatchResultRecorded",
         eventId,
-        matchId: "match-spy-001",
-        tournamentId: "tournament-spy-001",
+        matchId: "match-001",
+        tournamentId: "tournament-001",
         authorUserId: "user-001",
         isCorrection: false,
         source: "manual",
       });
+      expect(event.timestamp).toBeInstanceOf(Date);
     });
 
-    it("should isolate subscribers: failure of one does not affect others", async () => {
-      // Create two subscribers: first fails, second should still be called
-      const _failingSubscriber = vi.fn().mockRejectedValue(new Error("Subscriber 1 failed"));
-      const successSubscriber = vi.fn().mockResolvedValue(undefined);
+    it("should include all required fields in emitted event", async () => {
+      const handler = vi.fn();
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, handler);
 
-      const mockEmitAsync = vi
-        .fn()
-        .mockImplementation((_eventName: string, event: MatchResultRecorded): any => {
-          // Simulate two subscribers being called in parallel
-          return Promise.resolve([
-            Promise.reject(new Error("Subscriber 1 failed")), // First fails
-            Promise.resolve().then(() => successSubscriber(event)), // Second should still run
-          ]);
-        });
-
-      const mockEventEmitter: any = {
-        emitAsync: mockEmitAsync,
-        on: vi.fn(),
-        once: vi.fn(),
-        off: vi.fn(),
+      const data = {
+        matchId: "match-002",
+        tournamentId: "tournament-002",
+        authorUserId: "admin-001",
+        isCorrection: true,
+        correctionReason: "disputed_result" as const,
+        source: "manual" as const,
       };
 
-      const testService = new DomainEventBusService(mockEventEmitter);
+      const eventId = service.emitMatchResultRecorded(data);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(handler).toHaveBeenCalledOnce();
+      const event = handler.mock.calls[0]?.[0] as MatchResultRecorded;
+
+      // Verify all required fields
+      expect(event.eventType).toBe("MatchResultRecorded");
+      expect(event.eventId).toBe(eventId);
+      expect(event.timestamp).toBeInstanceOf(Date);
+      expect(event.matchId).toBe("match-002");
+      expect(event.tournamentId).toBe("tournament-002");
+      expect(event.authorUserId).toBe("admin-001");
+      expect(event.isCorrection).toBe(true);
+      expect(event.correctionReason).toBe("disputed_result");
+      expect(event.source).toBe("manual");
+    });
+  });
+
+  describe("Subscriber isolation (ADR-004 compliance)", () => {
+    it("should isolate subscribers: failure of one does not affect others", async () => {
+      // Create two subscribers: first fails, second should still be called
+      const failingSubscriber = vi.fn().mockRejectedValue(new Error("Subscriber 1 failed"));
+      const successSubscriber = vi.fn().mockResolvedValue(undefined);
+
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, failingSubscriber);
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, successSubscriber);
 
       const data = {
         matchId: "match-isolation-001",
@@ -450,31 +162,36 @@ describe("DomainEventBusService", () => {
       };
 
       // This should NOT throw even though first subscriber failed
-      const eventId = testService.emitMatchResultRecorded(data);
+      const eventId = service.emitMatchResultRecorded(data);
 
       expect(eventId).toBeDefined();
 
       // Wait for async processing
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      // Both subscribers were called (one failed, one succeeded)
-      // The service handles both via Promise.allSettled()
-      expect(mockEmitAsync).toHaveBeenCalledOnce();
+      // Both subscribers must be called, even though first rejected (isolation guaranteed)
+      expect(failingSubscriber).toHaveBeenCalledOnce();
+      expect(successSubscriber).toHaveBeenCalledOnce();
+
+      // Both should have received the event with correct structure
+      const failingCall = failingSubscriber.mock.calls[0]?.[0] as MatchResultRecorded;
+      const successCall = successSubscriber.mock.calls[0]?.[0] as MatchResultRecorded;
+
+      expect(failingCall).toMatchObject({
+        eventType: "MatchResultRecorded",
+        eventId,
+        matchId: "match-isolation-001",
+      });
+
+      expect(successCall).toMatchObject({
+        eventType: "MatchResultRecorded",
+        eventId,
+        matchId: "match-isolation-001",
+      });
     });
 
-    it("should emit same eventId for original and correction events", () => {
-      const mockEmitAsync = vi.fn().mockResolvedValue([]);
-
-      const mockEventEmitter: any = {
-        emitAsync: mockEmitAsync,
-        on: vi.fn(),
-        once: vi.fn(),
-        off: vi.fn(),
-      };
-
-      const testService = new DomainEventBusService(mockEventEmitter);
-
-      const originalData = {
+    it("should emit different eventId for each emission", () => {
+      const data = {
         matchId: "match-correction-001",
         tournamentId: "tournament-correction-001",
         authorUserId: "user-001",
@@ -491,8 +208,8 @@ describe("DomainEventBusService", () => {
         source: "manual" as const,
       };
 
-      const originalEventId = testService.emitMatchResultRecorded(originalData);
-      const correctionEventId = testService.emitMatchResultRecorded(correctionData);
+      const originalEventId = service.emitMatchResultRecorded(data);
+      const correctionEventId = service.emitMatchResultRecorded(correctionData);
 
       // Both should have valid UUIDs
       expect(originalEventId).toMatch(
@@ -502,11 +219,112 @@ describe("DomainEventBusService", () => {
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
       );
 
-      // But they should be different
+      // But they should be different (each emission generates unique ID)
       expect(originalEventId).not.toBe(correctionEventId);
+    });
 
-      // Both events should be emitted
-      expect(mockEmitAsync).toHaveBeenCalledTimes(2);
+    it("un abonné qui jette en synchrone n'interrompt ni l'émission ni les autres", async () => {
+      const throwing = vi.fn(() => {
+        throw new Error("sync boom");
+      });
+      const succeeding = vi.fn().mockResolvedValue(undefined);
+
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, throwing);
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, succeeding);
+
+      const data = {
+        matchId: "match-sync-throw",
+        tournamentId: "tournament-sync-throw",
+        authorUserId: "user-001",
+        isCorrection: false,
+        source: "manual" as const,
+      };
+
+      // This should NOT throw even though first subscriber failed synchronously
+      expect(() => service.emitMatchResultRecorded(data)).not.toThrow();
+
+      // Wait for async processing
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      // Both should have been called (isolation guaranteed)
+      expect(throwing).toHaveBeenCalledOnce();
+      expect(succeeding).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("Source variations", () => {
+    it("should handle different sources (manual, file_import, startgg_sync)", async () => {
+      const handler = vi.fn();
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, handler);
+
+      const sources = ["manual", "file_import", "startgg_sync"] as const;
+
+      for (const source of sources) {
+        handler.mockClear();
+
+        const data = {
+          matchId: "match-001",
+          tournamentId: "tournament-001",
+          authorUserId: "user-001",
+          isCorrection: false,
+          source,
+        };
+
+        service.emitMatchResultRecorded(data);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(handler).toHaveBeenCalled();
+        const event = handler.mock.calls[0]?.[0] as MatchResultRecorded;
+        expect(event.source).toBe(source);
+      }
+    });
+  });
+
+  describe("Correction events", () => {
+    it("should handle correction event with reason", async () => {
+      const handler = vi.fn();
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, handler);
+
+      const data = {
+        matchId: "match-001",
+        tournamentId: "tournament-001",
+        authorUserId: "admin-001",
+        isCorrection: true,
+        correctionReason: "disputed_result" as const,
+        source: "manual" as const,
+      };
+
+      const eventId = service.emitMatchResultRecorded(data);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(handler).toHaveBeenCalled();
+      const event = handler.mock.calls[0]?.[0] as MatchResultRecorded;
+
+      expect(event.isCorrection).toBe(true);
+      expect(event.correctionReason).toBe("disputed_result");
+      expect(event.eventId).toBe(eventId);
+    });
+
+    it("should handle correction event without reason", async () => {
+      const handler = vi.fn();
+      emitter.on(DOMAIN_EVENTS.MATCH_RESULT_RECORDED, handler);
+
+      const data = {
+        matchId: "match-001",
+        tournamentId: "tournament-001",
+        authorUserId: "admin-001",
+        isCorrection: true,
+        source: "manual" as const,
+      };
+
+      service.emitMatchResultRecorded(data);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(handler).toHaveBeenCalled();
+      const event = handler.mock.calls[0]?.[0] as MatchResultRecorded;
+
+      expect(event.isCorrection).toBe(true);
+      expect(event.correctionReason).toBeUndefined();
     });
   });
 });
