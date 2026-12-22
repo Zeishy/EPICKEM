@@ -1423,9 +1423,10 @@
             Sémantique de groupe radio (<code>role="radiogroup"</code>, <code>aria-checked</code>) :
             Tab entre dans le groupe sur l’option choisie, les flèches gauche et droite changent le
             choix. Quand chaque option mène à une autre vue (Arbre / Liste par tour), ce n’est pas
-            un choix de formulaire : on utilise des liens dans un <code>&lt;nav&gt;</code> nommé, la
-            vue courante portant <code>aria-current="page"</code>, avec le même dessin. Un seul
-            arrêt de tabulation par lien, pas de flèches.
+            un choix de formulaire : on utilise des liens dans un <code>&lt;nav&gt;</code> nommé par
+            son libellé visible (<code>aria-labelledby</code>), la vue courante portant
+            <code>aria-current="page"</code>, avec le même dessin. Un seul arrêt de tabulation par
+            lien, pas de flèches.
           </p>
         </div>
         <div class="demo-pair">
@@ -1516,11 +1517,13 @@
                 </div>
               </div>
               <div>
-                <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
-                  >Changer de vue (liens)</span
+                <span
+                  id="vue-l-clair"
+                  style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
+                  >Affichage de l’arbre</span
                 >
                 <nav
-                  aria-label="Affichage de l’arbre"
+                  aria-labelledby="vue-l-clair"
                   style="
                     display: inline-flex;
                     gap: 2px;
@@ -1653,11 +1656,13 @@
                 </div>
               </div>
               <div>
-                <span style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
-                  >Changer de vue (liens)</span
+                <span
+                  id="vue-l-sombre"
+                  style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px"
+                  >Affichage de l’arbre</span
                 >
                 <nav
-                  aria-label="Affichage de l’arbre"
+                  aria-labelledby="vue-l-sombre"
                   style="
                     display: inline-flex;
                     gap: 2px;

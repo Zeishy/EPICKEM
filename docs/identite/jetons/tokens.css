@@ -52,10 +52,13 @@
   --font-sans: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /*
-   * Échelle typographique (classes text-score, text-title, text-body…). Les styles d'affichage
+   * Échelle typographique (classes text-score, text-title, text-body…). --text-*: initial retire
+   * l'échelle par défaut de Tailwind (text-sm, text-lg…), comme --color-*: initial pour la palette.
+   * Les styles d'affichage
    * (score, screen-title, title) s'utilisent avec font-stretch: 115 %, que Tailwind ne porte pas
    * dans --text-* : ajouter la classe [font-stretch:115%] ou une règle dédiée.
    */
+  --text-*: initial;
   --text-score: 150px;
   --text-score--line-height: 0.9;
   --text-score--font-weight: 700;
@@ -89,7 +92,8 @@
   --text-button--font-weight: 700;
 
   /*
-   * Espacement : base de 4 px, celle de Tailwind. Correspondance avec tokens.json :
+   * Espacement : base de 4 px (0.25rem, comme Tailwind, pour suivre la taille de police
+   * réglée dans le navigateur). Correspondance avec tokens.json :
    *   space-1 = 4px = p-1
    *   space-2 = 8px = p-2
    *   space-3 = 12px = p-3
@@ -98,7 +102,7 @@
    *   space-6 = 40px = p-10
    *   space-7 = 56px = p-14.
    */
-  --spacing: 4px;
+  --spacing: 0.25rem;
 
   --radius-control: 10px;
   --radius-choice: 12px;
