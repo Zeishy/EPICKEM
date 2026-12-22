@@ -4,10 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EPICKEM — Prototype des parcours clés (#12)</title>
-    <meta
-      name="claude:search"
-      content="Prototype cliquable des maquettes d’une plateforme de tournois e-sport et de pronostics. Un menu liste les écrans administrateur, joueur, spectateur et dashboard ; les boutons principaux passent d’un écran à l’autre. Style sobre noir et blanc avec un bleu, typographie Archivo. Wireframes, maquettes UI, prototype."
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
@@ -87,6 +83,9 @@
       }
       .screen[hidden] {
         display: none;
+      }
+      h1[tabindex="-1"]:focus {
+        outline: none;
       }
       .web .frame a,
       .mobile .frame a {
@@ -372,7 +371,7 @@
                             min-height: 44px;
                             padding: 0 12px;
                             background: #ffffff;
-                            border: 1px solid #858a93;
+                            border: 1px solid #7d828b;
                             border-radius: 10px;
                             color: #121418;
                             font-family: &quot;Archivo&quot;, sans-serif;
@@ -429,7 +428,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -491,7 +490,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -559,7 +558,7 @@
                               min-height: 44px;
                               padding: 0 12px;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -605,7 +604,7 @@
                               min-height: 44px;
                               padding: 0 12px;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -706,7 +705,7 @@
                               font-family: &quot;Archivo&quot;, sans-serif;
                               font-size: 15px;
                               font-weight: 700;
-                              box-shadow: inset 0 0 0 1px #858a93;
+                              box-shadow: inset 0 0 0 1px #7d828b;
                             "
                           >
                             Mixte
@@ -751,7 +750,7 @@
                             min-height: 44px;
                             padding: 0 12px;
                             background: #ffffff;
-                            border: 1px solid #858a93;
+                            border: 1px solid #7d828b;
                             border-radius: 10px;
                             color: #121418;
                             font-family: &quot;Archivo&quot;, sans-serif;
@@ -813,7 +812,7 @@
                               font-family: &quot;Archivo&quot;, sans-serif;
                               font-size: 15px;
                               font-weight: 700;
-                              box-shadow: inset 0 0 0 1px #858a93;
+                              box-shadow: inset 0 0 0 1px #7d828b;
                             "
                           >
                             Publique</button
@@ -933,7 +932,7 @@
                               font-family: &quot;Archivo&quot;, sans-serif;
                               font-size: 15px;
                               font-weight: 700;
-                              box-shadow: inset 0 0 0 1px #858a93;
+                              box-shadow: inset 0 0 0 1px #7d828b;
                             "
                           >
                             Équipe
@@ -985,7 +984,7 @@
                               min-height: 44px;
                               padding: 0 12px;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -1031,7 +1030,7 @@
                               min-height: 44px;
                               padding: 0 12px;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -1077,7 +1076,7 @@
                               min-height: 44px;
                               padding: 0 12px;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -1161,7 +1160,7 @@
                               font-family: &quot;Archivo&quot;, sans-serif;
                               font-size: 15px;
                               font-weight: 700;
-                              box-shadow: inset 0 0 0 1px #858a93;
+                              box-shadow: inset 0 0 0 1px #7d828b;
                             "
                           >
                             Sur validation
@@ -1206,7 +1205,7 @@
                             min-height: 44px;
                             padding: 0 12px;
                             background: #ffffff;
-                            border: 1px solid #858a93;
+                            border: 1px solid #7d828b;
                             border-radius: 10px;
                             color: #121418;
                             font-family: &quot;Archivo&quot;, sans-serif;
@@ -1265,7 +1264,7 @@
                               padding: 0 18px;
                               background: #f4f5f7;
                               color: #121418;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               font-family: &quot;Archivo&quot;, sans-serif;
                               font-size: 15px;
@@ -1309,7 +1308,7 @@
                               min-height: 44px;
                               padding: 0 14px;
                               background: transparent;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -1352,7 +1351,7 @@
                               min-height: 44px;
                               padding: 0 14px;
                               background: transparent;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -1438,7 +1437,7 @@
                             padding: 0 18px;
                             background: #f4f5f7;
                             color: #121418;
-                            border: 1px solid #858a93;
+                            border: 1px solid #7d828b;
                             border-radius: 10px;
                             font-family: &quot;Archivo&quot;, sans-serif;
                             font-size: 15px;
@@ -1771,7 +1770,7 @@
                                   border: none;
                                   border-radius: 8px;
                                   background: #ffffff;
-                                  box-shadow: inset 0 0 0 1px #858a93;
+                                  box-shadow: inset 0 0 0 1px #7d828b;
                                   color: #121418;
                                   font-family: &quot;Archivo&quot;, sans-serif;
                                   font-size: 15px;
@@ -1813,7 +1812,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -1848,7 +1847,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -1883,7 +1882,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -1916,7 +1915,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -1935,7 +1934,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -1996,7 +1995,7 @@
                                   border: none;
                                   border-radius: 8px;
                                   background: #ffffff;
-                                  box-shadow: inset 0 0 0 1px #858a93;
+                                  box-shadow: inset 0 0 0 1px #7d828b;
                                   color: #121418;
                                   font-family: &quot;Archivo&quot;, sans-serif;
                                   font-size: 15px;
@@ -2020,7 +2019,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2055,7 +2054,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2090,7 +2089,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2123,7 +2122,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2142,7 +2141,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2185,7 +2184,7 @@
                                   border: none;
                                   border-radius: 8px;
                                   background: #ffffff;
-                                  box-shadow: inset 0 0 0 1px #858a93;
+                                  box-shadow: inset 0 0 0 1px #7d828b;
                                   color: #121418;
                                   font-family: &quot;Archivo&quot;, sans-serif;
                                   font-size: 15px;
@@ -2227,7 +2226,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2262,7 +2261,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2297,7 +2296,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2330,7 +2329,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2349,7 +2348,7 @@
                                 min-height: 44px;
                                 padding: 0 12px;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -2475,7 +2474,7 @@
                         padding: 0 18px;
                         background: #f4f5f7;
                         color: #121418;
-                        border: 1px solid #858a93;
+                        border: 1px solid #7d828b;
                         border-radius: 10px;
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
@@ -2509,7 +2508,7 @@
                         padding: 0 18px;
                         background: #f4f5f7;
                         color: #121418;
-                        border: 1px solid #858a93;
+                        border: 1px solid #7d828b;
                         border-radius: 10px;
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
@@ -2651,7 +2650,7 @@
                           font-family: &quot;Archivo&quot;, sans-serif;
                           font-size: 15px;
                           font-weight: 700;
-                          box-shadow: inset 0 0 0 1px #858a93;
+                          box-shadow: inset 0 0 0 1px #7d828b;
                         "
                       >
                         Avec mon équipe</button
@@ -2700,7 +2699,7 @@
                         align-items: center;
                         justify-content: space-between;
                         background: #ffffff;
-                        border: 1px solid #858a93;
+                        border: 1px solid #7d828b;
                         border-radius: 10px;
                         color: #121418;
                         font-family: &quot;Archivo&quot;, sans-serif;
@@ -2743,7 +2742,7 @@
                         min-height: 44px;
                         padding: 0 12px;
                         background: #ffffff;
-                        border: 1px solid #858a93;
+                        border: 1px solid #7d828b;
                         border-radius: 10px;
                         color: #121418;
                         font-family: &quot;Archivo&quot;, sans-serif;
@@ -2776,7 +2775,7 @@
                         align-items: center;
                         justify-content: space-between;
                         background: #ffffff;
-                        border: 1px solid #858a93;
+                        border: 1px solid #7d828b;
                         border-radius: 10px;
                         color: #121418;
                         font-family: &quot;Archivo&quot;, sans-serif;
@@ -3083,7 +3082,7 @@
                           min-height: 44px;
                           padding: 0 12px;
                           background: #f4f5f7;
-                          border: 1px solid #858a93;
+                          border: 1px solid #7d828b;
                           border-radius: 10px;
                           color: #121418;
                           font-family: &quot;Archivo&quot;, sans-serif;
@@ -3098,7 +3097,7 @@
                           align-items: center;
                           gap: 6px;
                           background: #f4f5f7;
-                          border: 1px solid #858a93;
+                          border: 1px solid #7d828b;
                           border-radius: 10px;
                           color: #121418;
                           font-family: &quot;Archivo&quot;, sans-serif;
@@ -3789,7 +3788,7 @@
                           align-items: center;
                           justify-content: space-between;
                           background: #ffffff;
-                          border: 1px solid #858a93;
+                          border: 1px solid #7d828b;
                           border-radius: 10px;
                           color: #121418;
                           font-family: &quot;Archivo&quot;, sans-serif;
@@ -3853,7 +3852,7 @@
                           justify-content: center;
                           gap: 6px;
                           background: #ffffff;
-                          border: 1px solid #858a93;
+                          border: 1px solid #7d828b;
                           border-radius: 12px;
                           color: #121418;
                           font-family: &quot;Archivo&quot;, sans-serif;
@@ -4279,7 +4278,7 @@
                         border: none;
                         border-radius: 8px;
                         background: #ffffff;
-                        box-shadow: inset 0 0 0 1px #858a93;
+                        box-shadow: inset 0 0 0 1px #7d828b;
                         color: #121418;
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
@@ -4451,7 +4450,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -4499,7 +4498,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -4671,7 +4670,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -4719,7 +4718,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -4898,7 +4897,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -4946,7 +4945,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -5125,7 +5124,7 @@
                                 align-items: center;
                                 justify-content: space-between;
                                 background: #ffffff;
-                                border: 1px solid #858a93;
+                                border: 1px solid #7d828b;
                                 border-radius: 10px;
                                 color: #121418;
                                 font-family: &quot;Archivo&quot;, sans-serif;
@@ -5402,7 +5401,7 @@
                         border: none;
                         border-radius: 8px;
                         background: #ffffff;
-                        box-shadow: inset 0 0 0 1px #858a93;
+                        box-shadow: inset 0 0 0 1px #7d828b;
                         color: #121418;
                         font-family: &quot;Archivo&quot;, sans-serif;
                         font-size: 15px;
@@ -5508,7 +5507,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5558,7 +5557,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5608,7 +5607,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5658,7 +5657,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5724,7 +5723,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5774,7 +5773,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -5840,7 +5839,7 @@
                               align-items: center;
                               justify-content: space-between;
                               background: #ffffff;
-                              border: 1px solid #858a93;
+                              border: 1px solid #7d828b;
                               border-radius: 10px;
                               color: #121418;
                               font-family: &quot;Archivo&quot;, sans-serif;
@@ -6244,6 +6243,7 @@
     </div>
     <script>
       (function () {
+        var first = true;
         var ids = Array.prototype.map.call(document.querySelectorAll(".screen"), function (s) {
           return s.id;
         });
@@ -6253,11 +6253,20 @@
           ids.forEach(function (x) {
             document.getElementById(x).hidden = x !== id;
           });
+          var h = document.querySelector("#" + id + " h1") || document.getElementById(id);
           document.querySelectorAll(".side a").forEach(function (a) {
             if (a.dataset.screen === id) a.setAttribute("aria-current", "page");
             else a.removeAttribute("aria-current");
           });
           window.scrollTo(0, 0);
+          if (first) {
+            first = false;
+            return;
+          }
+          if (h) {
+            h.setAttribute("tabindex", "-1");
+            h.focus({ preventScroll: true });
+          }
         }
         document.addEventListener("click", function (e) {
           var a = e.target.closest('a[href="#"]');
