@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { JwtAuthGuard, RolesGuard } from "./auth/guards/index.js";
 import { DomainEventsModule } from "./common/events/index.js";
 import { TournoiModule } from "./tournoi/index.js";
+import { JeuModule } from "./jeu/index.js";
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { TournoiModule } from "./tournoi/index.js";
     HealthModule,
     AuthModule,
     TournoiModule,
+    JeuModule,
   ],
   providers: [
     // Toute route est protégée par défaut : une route sans `@Public()` exige un jeton valide,
