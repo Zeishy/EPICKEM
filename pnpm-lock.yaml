@@ -80,6 +80,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@epickem/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@epickem/shared':
         specifier: workspace:*
         version: link:../../packages/shared
