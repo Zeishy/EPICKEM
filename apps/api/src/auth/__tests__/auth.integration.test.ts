@@ -6,6 +6,11 @@ import { PrismaService } from "../../common/prisma/index.js";
 import { HttpException, HttpStatus } from "@nestjs/common";
 import type { Utilisateur } from "@prisma/client";
 
+/**
+ * AuthModule NestJS TestingModule integration tests.
+ * Node 24+, vitest 5.1.0+, and vitest.config isolate:false removed (see ADR-001).
+ * Full DI injection and proper async test isolation now supported.
+ */
 describe("AuthModule (NestJS Testing Module Integration)", () => {
   let moduleRef: TestingModule;
   let authService: AuthService;
