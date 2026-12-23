@@ -9,8 +9,6 @@ import {
   HttpStatus,
   Req,
   Query,
-  UseGuards,
-  ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
 import { TournoiService } from "./tournoi.service.js";
@@ -23,8 +21,7 @@ import {
   type UpdateTournoiInput,
   type TournoiListQuery,
 } from "./tournoi.schemas.js";
-import { JwtAuthGuard } from "../auth/guards/index.js";
-import { Public } from "../auth/decorators/index.js";
+import { Public, Roles } from "../auth/decorators/index.js";
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from "@nestjs/swagger";
 import type { Tournoi } from "@prisma/client";
 import type { Request as ExpressRequest } from "express";
@@ -36,7 +33,7 @@ export class TournoiController {
   constructor(private readonly tournoiService: TournoiService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @Roles("ADMIN")
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: "Créer un tournoi",
@@ -76,14 +73,11 @@ export class TournoiController {
     @Req() req: ExpressRequest,
   ): Promise<Tournoi> {
     const user = req.user as AuthUser;
-    if (user.role !== "ADMIN") {
-      throw new ForbiddenException("Seuls les administrateurs peuvent créer des tournois");
-    }
     return this.tournoiService.createTournoi(input, user.id);
   }
 
   @Patch(":id")
-  @UseGuards(JwtAuthGuard)
+  @Roles("ADMIN")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Modifier un tournoi",
@@ -120,9 +114,6 @@ export class TournoiController {
     @Req() req: ExpressRequest,
   ): Promise<Tournoi> {
     const user = req.user as AuthUser;
-    if (user.role !== "ADMIN") {
-      throw new ForbiddenException("Seuls les administrateurs peuvent modifier des tournois");
-    }
     return this.tournoiService.updateTournoi(id, input, user.id);
   }
 

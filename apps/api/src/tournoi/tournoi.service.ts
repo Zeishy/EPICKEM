@@ -1,5 +1,6 @@
 import {
   Injectable,
+  BadRequestException,
   ConflictException,
   NotFoundException,
   ForbiddenException,
@@ -22,7 +23,9 @@ export class TournoiService {
   /**
    * Create a new tournament (admin only)
    * @param input Tournament data
-   * @param _userId ID of the user creating the tournament
+   * @param _userId ID of the user creating the tournament. Inutilisé : le modèle Prisma
+   *   `Tournoi` n'a aucune colonne d'auteur, donc la création n'est pas tracée.
+   *   TODO: ajouter `creeParId` au schéma et le renseigner ici.
    * @returns Created tournament
    */
   async createTournoi(input: CreateTournoiInput, _userId: string): Promise<Tournoi> {
@@ -69,7 +72,8 @@ export class TournoiService {
    * Update an existing tournament (admin only)
    * @param id Tournament ID
    * @param input Update data
-   * @param _userId ID of the user performing the update
+   * @param _userId ID of the user performing the update. Inutilisé, même raison que dans
+   *   createTournoi : aucune colonne d'auteur sur le modèle.
    * @returns Updated tournament
    */
   async updateTournoi(id: string, input: UpdateTournoiInput, _userId: string): Promise<Tournoi> {
@@ -207,13 +211,23 @@ export class TournoiService {
    * @returns Array of tournaments
    */
   async listTournois(options?: TournoiListQuery, currentUser?: AuthUser): Promise<Tournoi[]> {
+    const isAdmin = currentUser?.role === "ADMIN";
+
+    // Un non-admin qui filtre explicitement sur une visibilité qu'il n'a pas le droit de voir
+    // n'a rien à voir : on renvoie une liste vide, plutôt que d'écraser son filtre en silence
+    // et de lui servir les tournois publics — ce qui ressemblerait à un bug d'affichage.
+    if (!isAdmin && options?.visibilite && options.visibilite !== TournoiVisibilite.PUBLIQUE) {
+      return [];
+    }
+
     return await this.prisma.tournoi.findMany({
       where: {
         jeuId: options?.jeuId,
-        ...(options?.visibilite && { visibilite: options.visibilite }),
         ...(options?.statut && { statut: options.statut }),
         // Only admins can see private tournaments
-        ...(currentUser?.role !== "ADMIN" && { visibilite: TournoiVisibilite.PUBLIQUE }),
+        ...(isAdmin
+          ? options?.visibilite && { visibilite: options.visibilite }
+          : { visibilite: TournoiVisibilite.PUBLIQUE }),
       },
       skip: options?.skip,
       take: options?.take,
@@ -231,20 +245,22 @@ export class TournoiService {
     // If EQUIPE mode, both team sizes must be defined
     if (tournoi.modeParticipant === ModeParticipant.EQUIPE) {
       if (!tournoi.tailleEquipeMin || !tournoi.tailleEquipeMax) {
-        throw new ConflictException(
+        throw new BadRequestException(
           "Un tournoi en mode ÉQUIPE doit avoir tailleEquipeMin et tailleEquipeMax",
         );
       }
       // Min must not exceed max
       if (tournoi.tailleEquipeMin > tournoi.tailleEquipeMax) {
-        throw new ConflictException("tailleEquipeMin ne peut pas être supérieur à tailleEquipeMax");
+        throw new BadRequestException(
+          "tailleEquipeMin ne peut pas être supérieur à tailleEquipeMax",
+        );
       }
     }
 
     // If both dates are set, start must be before end
     if (tournoi.commenceAt && tournoi.termineAt) {
       if (tournoi.commenceAt >= tournoi.termineAt) {
-        throw new ConflictException("commenceAt doit être antérieur à termineAt");
+        throw new BadRequestException("commenceAt doit être antérieur à termineAt");
       }
     }
   }

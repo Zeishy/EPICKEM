@@ -1,9 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment -- expect.objectContaining() est typé `any` par vitest */
 import { Test, TestingModule } from "@nestjs/testing";
 import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from "vitest";
 import { TournoiService } from "../tournoi.service.js";
 import { PrismaService } from "../../common/prisma/index.js";
-import { ConflictException, NotFoundException, ForbiddenException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
 import type { CreateTournoiInput, UpdateTournoiInput } from "../tournoi.schemas.js";
 import type { AuthUser } from "../../auth/auth.types.js";
 import {
@@ -15,11 +20,21 @@ import {
 } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library.js";
 
+/** Les seules méthodes Prisma que le service touche, bouchonnées. */
+interface PrismaMock {
+  tournoi: {
+    create: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+    findUnique: ReturnType<typeof vi.fn>;
+    findMany: ReturnType<typeof vi.fn>;
+  };
+  jeu: { findUnique: ReturnType<typeof vi.fn> };
+}
+
 describe("TournoiService", () => {
   let moduleRef: TestingModule;
   let tournoiService: TournoiService;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let prismaService: any;
+  let prismaService: PrismaMock;
 
   const mockAdmin: AuthUser = {
     id: "admin-id",
@@ -78,7 +93,7 @@ describe("TournoiService", () => {
     }).compile();
 
     tournoiService = moduleRef.get<TournoiService>(TournoiService);
-    prismaService = moduleRef.get<PrismaService>(PrismaService);
+    prismaService = moduleRef.get<PrismaService>(PrismaService) as unknown as PrismaMock;
   });
 
   afterAll(async () => {
@@ -134,7 +149,11 @@ describe("TournoiService", () => {
       };
 
       // Create a PrismaClientKnownRequestError for P2002 (unique constraint)
-      const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
+      const prismaError = Object.create(PrismaClientKnownRequestError.prototype) as {
+        message: string;
+        code: string;
+        meta?: { target?: string[] };
+      };
       prismaError.message = "Unique constraint failed on the fields: (`slug`)";
       prismaError.code = "P2002";
       prismaError.meta = { target: ["slug"] };
@@ -158,7 +177,11 @@ describe("TournoiService", () => {
       };
 
       // Create a PrismaClientKnownRequestError for P2003 (foreign key)
-      const prismaError = Object.create(PrismaClientKnownRequestError.prototype);
+      const prismaError = Object.create(PrismaClientKnownRequestError.prototype) as {
+        message: string;
+        code: string;
+        meta?: { target?: string[] };
+      };
       prismaError.message = "Foreign key constraint failed on the field: `jeuId`";
       prismaError.code = "P2003";
 
@@ -283,6 +306,33 @@ describe("TournoiService", () => {
       );
     });
 
+    it("renvoie une liste vide à un non-admin qui filtre sur INVITATION", async () => {
+      // Plutôt que d'écraser son filtre en silence et de lui renvoyer les tournois publics,
+      // ce qui passerait pour un bug d'affichage côté front.
+      const result = await tournoiService.listTournois(
+        { take: 20, visibilite: TournoiVisibilite.INVITATION },
+        mockUser,
+      );
+
+      expect(result).toEqual([]);
+      expect(prismaService.tournoi.findMany).not.toHaveBeenCalled();
+    });
+
+    it("laisse un admin filtrer sur INVITATION", async () => {
+      vi.mocked(prismaService.tournoi.findMany).mockResolvedValue([mockTournoi]);
+
+      await tournoiService.listTournois(
+        { take: 20, visibilite: TournoiVisibilite.INVITATION },
+        mockAdmin,
+      );
+
+      expect(prismaService.tournoi.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ visibilite: TournoiVisibilite.INVITATION }),
+        }),
+      );
+    });
+
     it("should apply pagination options", async () => {
       const tournaments = [mockTournoi];
 
@@ -317,7 +367,7 @@ describe("TournoiService", () => {
 
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
-      ).rejects.toThrow(ConflictException);
+      ).rejects.toThrow(BadRequestException);
 
       // ✅ CRITICAL: update should NOT be called when validation fails
       expect(prismaService.tournoi.update).not.toHaveBeenCalled();
@@ -342,7 +392,7 @@ describe("TournoiService", () => {
 
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
-      ).rejects.toThrow(ConflictException);
+      ).rejects.toThrow(BadRequestException);
 
       // ✅ CRITICAL: update should NOT be called when validation fails
       expect(prismaService.tournoi.update).not.toHaveBeenCalled();
@@ -362,7 +412,7 @@ describe("TournoiService", () => {
 
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
-      ).rejects.toThrow(ConflictException);
+      ).rejects.toThrow(BadRequestException);
 
       // ✅ CRITICAL: update should NOT be called when validation fails
       expect(prismaService.tournoi.update).not.toHaveBeenCalled();
@@ -391,6 +441,30 @@ describe("TournoiService", () => {
       expect(prismaService.tournoi.update).toHaveBeenCalled();
     });
 
+    it("accepte un PATCH qui repasse en EQUIPE quand les tailles sont déjà en base", async () => {
+      // Le pendant du cas ci-dessus : l'état fusionné est valide, donc le service doit écrire.
+      // Ce patch était refusé en 400 par le schéma Zod tant que validateTournoiCrossFields
+      // était posé sur UpdateTournoiInputSchema, sans que le service soit même appelé.
+      const tournoiEquipe = {
+        ...mockTournoi,
+        modeParticipant: ModeParticipant.SOLO,
+        tailleEquipeMin: 2,
+        tailleEquipeMax: 4,
+      };
+      const input: UpdateTournoiInput = { modeParticipant: ModeParticipant.EQUIPE };
+
+      vi.mocked(prismaService.tournoi.findUnique).mockResolvedValue(tournoiEquipe);
+      vi.mocked(prismaService.tournoi.update).mockResolvedValue({
+        ...tournoiEquipe,
+        modeParticipant: ModeParticipant.EQUIPE,
+      });
+
+      const result = await tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id);
+
+      expect(result.modeParticipant).toBe(ModeParticipant.EQUIPE);
+      expect(prismaService.tournoi.update).toHaveBeenCalled();
+    });
+
     it("should reject PATCH that sets termineAt before commenceAt", async () => {
       const input: UpdateTournoiInput = {
         termineAt: new Date("2024-12-20"), // Before commenceAt (2024-12-25)
@@ -404,7 +478,7 @@ describe("TournoiService", () => {
 
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
-      ).rejects.toThrow(ConflictException);
+      ).rejects.toThrow(BadRequestException);
 
       // ✅ CRITICAL: update should NOT be called when validation fails
       expect(prismaService.tournoi.update).not.toHaveBeenCalled();
@@ -429,7 +503,7 @@ describe("TournoiService", () => {
 
       await expect(
         tournoiService.updateTournoi(mockTournoi.id, input, mockAdmin.id),
-      ).rejects.toThrow(ConflictException);
+      ).rejects.toThrow(BadRequestException);
 
       // ✅ CRITICAL: update should NOT be called when validation fails
       expect(prismaService.tournoi.update).not.toHaveBeenCalled();
