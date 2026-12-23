@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EPICKEM</title>
+    <script>
+      // Thème choisi (ThemeToggle, même clé), posé avant le rendu pour éviter un éclair du mauvais thème.
+      try {
+        const theme = localStorage.getItem("epickem-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
