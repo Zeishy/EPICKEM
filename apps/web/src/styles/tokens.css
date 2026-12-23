@@ -117,9 +117,17 @@
   /*
    * La palette sombre apparaît deux fois : choix explicite (data-theme="dark") et préférence
    * système. Les deux blocs doivent rester identiques : modifier l'un, c'est modifier l'autre
-   * (ou régénérer ce fichier depuis tokens.json).
+   * (ou régénérer ce fichier depuis tokens.json). tokens.test.ts échoue s'ils divergent.
+   *
+   * color-scheme suit le thème : sans lui, le navigateur garde en sombre ses éléments clairs
+   * (ascenseur, caret, sélection, contrôles natifs, autofill).
    */
+  :root {
+    color-scheme: light;
+  }
+
   [data-theme="dark"] {
+    color-scheme: dark;
     --color-surface: #0e0f11;
     --color-surface-muted: #16181b;
     --color-surface-raised: #1f2226;
@@ -138,6 +146,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --color-surface: #0e0f11;
       --color-surface-muted: #16181b;
       --color-surface-raised: #1f2226;
