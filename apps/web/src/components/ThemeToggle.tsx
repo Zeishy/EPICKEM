@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** Clé du choix mémorisé, relue avant le premier rendu par le script de index.html. */
 export const THEME_STORAGE_KEY = "epickem-theme";
@@ -17,8 +17,18 @@ function displayedTheme(): Theme {
  * d'écran annonce « Thème sombre, bouton bascule, activé ». Le choix est mémorisé.
  */
 export function ThemeToggle() {
-  // shortcut: l'état ne suit pas un changement de préférence système en cours de visite, à brancher sur matchMedia.onchange si on le demande.
   const [theme, setTheme] = useState<Theme>(displayedTheme);
+
+  // Sans choix posé, la page suit le système : le bouton doit le suivre aussi, en cours de visite.
+  useEffect(() => {
+    const query = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!query) return;
+    const onChange = () => {
+      if (!document.documentElement.dataset.theme) setTheme(query.matches ? "dark" : "light");
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";
