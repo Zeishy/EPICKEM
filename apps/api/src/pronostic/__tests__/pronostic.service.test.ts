@@ -189,6 +189,52 @@ describe("PronosticService", () => {
       ).rejects.toThrow(ConflictException);
     });
 
+    it("should throw ConflictException if pronostic is SCORED", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "SCORED",
+        matchId: "match-123",
+      });
+
+      await expect(
+        service.updatePronostic("pronostic-123", {
+          gagnantPredictionId: "participant-123",
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should throw ConflictException if pronostic is CANCELED", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "CANCELED",
+        matchId: "match-123",
+      });
+
+      await expect(
+        service.updatePronostic("pronostic-123", {
+          gagnantPredictionId: "participant-123",
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should throw ConflictException if match is completed", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "SUBMITTED",
+        matchId: "match-123",
+      });
+      prisma.match.findUnique.mockResolvedValueOnce({
+        id: "match-123",
+        statut: "COMPLETED",
+      });
+
+      await expect(
+        service.updatePronostic("pronostic-123", {
+          gagnantPredictionId: "participant-123",
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
     it("should update a pronostic successfully", async () => {
       prisma.pronostic.findUnique.mockResolvedValueOnce({
         id: "pronostic-123",
@@ -226,6 +272,22 @@ describe("PronosticService", () => {
   });
 
   describe("lockPronostic", () => {
+    it("should throw NotFoundException if pronostic does not exist", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce(null);
+
+      await expect(service.lockPronostic("pronostic-123")).rejects.toThrow(NotFoundException);
+    });
+
+    it("should throw ConflictException if pronostic is not SUBMITTED", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "LOCKED",
+        matchId: "match-123",
+      });
+
+      await expect(service.lockPronostic("pronostic-123")).rejects.toThrow(ConflictException);
+    });
+
     it("should lock a pronostic successfully", async () => {
       prisma.pronostic.findUnique.mockResolvedValueOnce({
         id: "pronostic-123",
@@ -248,6 +310,70 @@ describe("PronosticService", () => {
       const result = await service.lockPronostic("pronostic-123");
 
       expect(result.statut).toBe("LOCKED");
+    });
+  });
+
+  describe("cancelPronostic", () => {
+    it("should throw NotFoundException if pronostic does not exist", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce(null);
+
+      await expect(service.cancelPronostic("pronostic-123")).rejects.toThrow(NotFoundException);
+    });
+
+    it("should cancel a pronostic successfully", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "SUBMITTED",
+        matchId: "match-123",
+      });
+      prisma.pronostic.update.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "CANCELED",
+        matchId: "match-123",
+        utilisateurId: "user-123",
+        pointsObtenus: 0,
+        soumisAt: new Date(),
+        evalueAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const result = await service.cancelPronostic("pronostic-123");
+
+      expect(result.statut).toBe("CANCELED");
+    });
+  });
+
+  describe("deletePronostic", () => {
+    it("should throw NotFoundException if pronostic does not exist", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce(null);
+
+      await expect(service.deletePronostic("pronostic-123")).rejects.toThrow(NotFoundException);
+    });
+
+    it("should delete a pronostic successfully", async () => {
+      prisma.pronostic.findUnique.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "SUBMITTED",
+        matchId: "match-123",
+      });
+      prisma.pronostic.delete.mockResolvedValueOnce({
+        id: "pronostic-123",
+        statut: "SUBMITTED",
+        matchId: "match-123",
+        utilisateurId: "user-123",
+        pointsObtenus: 0,
+        soumisAt: new Date(),
+        evalueAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      await service.deletePronostic("pronostic-123");
+
+      expect(prisma.pronostic.delete).toHaveBeenCalledWith({
+        where: { id: "pronostic-123" },
+      });
     });
   });
 });
