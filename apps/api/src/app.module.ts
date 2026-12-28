@@ -9,6 +9,7 @@ import { DomainEventsModule } from "./common/events/index.js";
 import { TournoiModule } from "./tournoi/index.js";
 import { EtapeModule } from "./etape/index.js";
 import { JeuModule } from "./jeu/index.js";
+import { RealtimeModule } from "./realtime/index.js";
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { JeuModule } from "./jeu/index.js";
     TournoiModule,
     EtapeModule,
     JeuModule,
+    RealtimeModule,
   ],
   providers: [
     // Toute route est protégée par défaut : une route sans `@Public()` exige un jeton valide,

@@ -1,0 +1,21 @@
+{
+  "name": "@epickem/realtime-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Socket.IO client for real-time events distribution",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
