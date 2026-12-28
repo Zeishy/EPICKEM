@@ -9,6 +9,7 @@ import { DomainEventsModule } from "./common/events/index.js";
 import { TournoiModule } from "./tournoi/index.js";
 import { EtapeModule } from "./etape/index.js";
 import { InscriptionModule } from "./inscription/index.js";
+import { ResultatModule } from "./resultat/index.js";
 import { JeuModule } from "./jeu/index.js";
 
 @Module({
@@ -36,6 +37,7 @@ import { JeuModule } from "./jeu/index.js";
     TournoiModule,
     EtapeModule,
     InscriptionModule,
+    ResultatModule,
     JeuModule,
   ],
   providers: [

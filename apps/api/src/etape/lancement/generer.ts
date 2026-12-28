@@ -6,8 +6,13 @@ import {
   generateSingleElimination,
   pairSwissRound,
   seedParticipants,
+  type DoubleEliminationBracket,
+  type FfaStage,
+  type GroupStage,
   type SeededParticipant,
   type SeedingMethod,
+  type SingleEliminationBracket,
+  type SwissRound,
 } from "@epickem/engine";
 import type { ConfigEtape } from "../etape.config.js";
 import {
@@ -15,6 +20,7 @@ import {
   construireFfa,
   construirePoules,
   construireRondeSuisse,
+  type BestOfConfig,
   type Plan,
 } from "./plan.js";
 
@@ -137,36 +143,45 @@ export interface Generation {
 }
 
 /**
- * Appelle le générateur du moteur pour le format de l'étape, et traduit son résultat en plan.
+ * Ce que le moteur génère pour une étape, avant d'être traduit en lignes `Match`. Le lancement
+ * s'en sert pour écrire les matchs, la saisie des résultats pour recalculer l'état de l'étape :
+ * les deux partent de la même génération, à partir de la même configuration et des mêmes seeds.
+ */
+export type Structure =
+  | { format: "SINGLE_ELIMINATION"; arbre: SingleEliminationBracket }
+  | { format: "DOUBLE_ELIMINATION"; arbre: DoubleEliminationBracket }
+  | { format: "GROUP_STAGE"; poules: GroupStage }
+  | { format: "SWISS"; ronde: SwissRound; rondes: number }
+  | { format: "FFA"; ffa: FfaStage };
+
+/**
+ * Appelle le générateur du moteur pour le format de l'étape.
  *
  * Le moteur refuse ce qui est impossible (trop peu de participants, trop de poules…) ; ces
  * refus ne devraient pas arriver ici, la cohérence ayant été vérifiée avant, mais ils sont
  * rendus tels quels plutôt que masqués.
  */
-export function genererPlan(
+export function genererStructure(
   etape: ConfigEtape,
   participants: readonly SeededParticipant[],
-): Resultat<Generation> {
+): Resultat<Structure> {
+  const refus = (code: string) => ko(code, `Le moteur refuse l'étape : ${code}`);
+
   switch (etape.format) {
     case "SINGLE_ELIMINATION": {
       const arbre = generateSingleElimination(participants, {
         thirdPlaceMatch: etape.config.petiteFinale,
       });
-      if (!arbre.ok) return ko(arbre.error, `Le moteur refuse l'étape : ${arbre.error}`);
-      const plan = construireArbre(arbre.value.matches, { bestOf: etape.config.bestOf });
-      return { ok: true, valeur: { plan, complements: {} } };
+      if (!arbre.ok) return refus(arbre.error);
+      return { ok: true, valeur: { format: etape.format, arbre: arbre.value } };
     }
 
     case "DOUBLE_ELIMINATION": {
       const arbre = generateDoubleElimination(participants, {
         grandFinalReset: etape.config.reinitialisationGrandeFinale,
       });
-      if (!arbre.ok) return ko(arbre.error, `Le moteur refuse l'étape : ${arbre.error}`);
-      const plan = construireArbre(arbre.value.matches, {
-        bestOf: etape.config.bestOf,
-        winnerRounds: arbre.value.winnerRounds,
-      });
-      return { ok: true, valeur: { plan, complements: {} } };
+      if (!arbre.ok) return refus(arbre.error);
+      return { ok: true, valeur: { format: etape.format, arbre: arbre.value } };
     }
 
     case "GROUP_STAGE": {
@@ -174,11 +189,8 @@ export function genererPlan(
         groupCount: etape.config.poules,
         legs: etape.config.matchsRetour,
       });
-      if (!poules.ok) return ko(poules.error, `Le moteur refuse l'étape : ${poules.error}`);
-      return {
-        ok: true,
-        valeur: { plan: construirePoules(poules.value, etape.config.bestOf), complements: {} },
-      };
+      if (!poules.ok) return refus(poules.error);
+      return { ok: true, valeur: { format: etape.format, poules: poules.value } };
     }
 
     case "SWISS": {
@@ -195,19 +207,8 @@ export function genererPlan(
           tiebreakers: etape.config.departage,
         },
       });
-      if (!ronde.ok) {
-        return ko(ronde.error.code, `Le moteur refuse l'étape : ${ronde.error.code}`);
-      }
-      // Seule la 1re ronde existe au lancement : les suivantes dépendent des résultats. Le
-      // nombre de rondes est fixé ici, dans la configuration, pour que les rondes suivantes et
-      // le classement partent du même total.
-      return {
-        ok: true,
-        valeur: {
-          plan: construireRondeSuisse(ronde.value, etape.config.bestOf),
-          complements: { rondes },
-        },
-      };
+      if (!ronde.ok) return refus(ronde.error.code);
+      return { ok: true, valeur: { format: etape.format, ronde: ronde.value, rondes } };
     }
 
     case "FFA": {
@@ -215,8 +216,60 @@ export function genererPlan(
         lobbySize: etape.config.tailleLobby,
         games: etape.config.manches,
       });
-      if (!ffa.ok) return ko(ffa.error, `Le moteur refuse l'étape : ${ffa.error}`);
-      return { ok: true, valeur: { plan: construireFfa(ffa.value), complements: {} } };
+      if (!ffa.ok) return refus(ffa.error);
+      return { ok: true, valeur: { format: etape.format, ffa: ffa.value } };
     }
   }
+}
+
+/** Traduit ce que le moteur a généré en plan de matchs, prêt à être écrit. */
+export function planDeStructure(structure: Structure, etape: ConfigEtape): Generation {
+  switch (structure.format) {
+    case "SINGLE_ELIMINATION":
+      return {
+        plan: construireArbre(structure.arbre.matches, { bestOf: bestOfDe(etape) }),
+        complements: {},
+      };
+
+    case "DOUBLE_ELIMINATION":
+      return {
+        plan: construireArbre(structure.arbre.matches, {
+          bestOf: bestOfDe(etape),
+          winnerRounds: structure.arbre.winnerRounds,
+        }),
+        complements: {},
+      };
+
+    case "GROUP_STAGE":
+      return { plan: construirePoules(structure.poules, bestOfDe(etape)), complements: {} };
+
+    // Seule la 1re ronde existe au lancement : les suivantes dépendent des résultats. Le nombre
+    // de rondes est fixé ici, dans la configuration, pour que les rondes suivantes et le
+    // classement partent du même total.
+    case "SWISS":
+      return {
+        plan: construireRondeSuisse(structure.ronde, bestOfDe(etape)),
+        complements: { rondes: structure.rondes },
+      };
+
+    case "FFA":
+      return { plan: construireFfa(structure.ffa), complements: {} };
+  }
+}
+
+/** Le BO de la configuration d'une étape : un FFA n'en a pas (il joue un nombre de manches). */
+function bestOfDe(etape: ConfigEtape): BestOfConfig {
+  return etape.format === "FFA" ? { defaut: 1 } : etape.config.bestOf;
+}
+
+/**
+ * Génère l'étape et la traduit en plan : ce que fait le lancement.
+ */
+export function genererPlan(
+  etape: ConfigEtape,
+  participants: readonly SeededParticipant[],
+): Resultat<Generation> {
+  const structure = genererStructure(etape, participants);
+  if (!structure.ok) return structure;
+  return { ok: true, valeur: planDeStructure(structure.valeur, etape) };
 }

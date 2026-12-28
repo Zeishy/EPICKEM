@@ -89,5 +89,5 @@ Le nombre de rondes est fixé au lancement et rangé dans la configuration (`ron
 
 - **Les étapes suivantes.** Elles se génèrent à partir des qualifiés de la précédente (`qualify`), donc des résultats, qui n'existent qu'avec la saisie des résultats (#32).
 - **Les rondes suisses suivantes**, pour la même raison.
-- **Les manches.** Leurs lignes (`Manche`) se créent avec la saisie des résultats.
+- **Les manches.** Leurs lignes (`Manche`) se créent avec la saisie des résultats : voir [Saisir un résultat](resultats.md).
 - **La publication d'un tournoi** (`DRAFT` → `UPCOMING`) : aucune route ne le fait. Tant que ce n'est pas le cas, les inscriptions des joueurs (#30), qui demandent `UPCOMING`, ne s'ouvrent pas par l'API.
