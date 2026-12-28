@@ -4,7 +4,7 @@
 
 Un **pronostic** est la prédiction d'un utilisateur sur le résultat d'un match. L'utilisateur peut prédire le vainqueur et, en option, le score exact en manches. Le pronostic peut être modifié tant qu'il n'est pas verrouillé.
 
-Le mode de pronostic (match par match, arbre complet, ou les deux) est configuré au niveau du tournoi dans le champ `modePronostic` : il détermine quels pronostics peuvent être soumis.
+Le mode de pronostic (match par match, arbre complet, ou les deux) est configuré au niveau du tournoi dans le champ `modePronostic` : il détermine quels pronostics peuvent être soumis. Seul les modes `MATCH` et `LES_DEUX` permettent les pronostics match par match.
 
 Les routes de lecture des pronostics sont publiques. La création et la modification sont réservées aux utilisateurs authentifiés. L'administration (verrouillage, annulation) est réservée aux administrateurs.
 
@@ -45,6 +45,7 @@ Les routes de lecture des pronostics sont publiques. La création et la modifica
 
 - Le match est terminé, forfait, disqualifié ou annulé.
 - Un pronostic existe déjà pour cet utilisateur sur ce match.
+- Le mode de pronostic du tournoi est `ARBRE` (seul `MATCH` ou `LES_DEUX` permettent les pronostics match par match).
 
 Le pronostic est créé avec un statut `SUBMITTED`.
 

@@ -51,6 +51,13 @@ export class PronosticService {
       throw new ConflictException("Impossible de pronostiquer sur un match terminé");
     }
 
+    const modePronostic = match.etape.tournoi.modePronostic;
+    if (!modePronostic || modePronostic === "ARBRE") {
+      throw new ConflictException(
+        "Les pronostics match par match ne sont pas autorisés pour ce tournoi",
+      );
+    }
+
     if (input.gagnantPredictionId) {
       const gagnant = await this.prisma.matchParticipant.findUnique({
         where: { id: input.gagnantPredictionId },

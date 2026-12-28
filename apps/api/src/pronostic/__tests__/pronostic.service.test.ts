@@ -77,7 +77,7 @@ describe("PronosticService", () => {
       ).rejects.toThrow(ConflictException);
     });
 
-    it("should create a pronostic successfully", async () => {
+    it("should throw ConflictException if mode pronostic does not allow match-by-match", async () => {
       prisma.utilisateur.findUnique.mockResolvedValueOnce({
         id: "user-123",
       });
@@ -85,7 +85,27 @@ describe("PronosticService", () => {
         id: "match-123",
         statut: "SCHEDULED",
         etape: {
-          tournoi: { id: "tournoi-123" },
+          tournoi: { id: "tournoi-123", modePronostic: "ARBRE" },
+        },
+      });
+
+      await expect(
+        service.createPronostic({
+          utilisateurId: "user-123",
+          matchId: "match-123",
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it("should create a pronostic successfully with MATCH mode", async () => {
+      prisma.utilisateur.findUnique.mockResolvedValueOnce({
+        id: "user-123",
+      });
+      prisma.match.findUnique.mockResolvedValueOnce({
+        id: "match-123",
+        statut: "SCHEDULED",
+        etape: {
+          tournoi: { id: "tournoi-123", modePronostic: "MATCH" },
         },
       });
       prisma.pronostic.findUnique.mockResolvedValueOnce(null);
@@ -107,6 +127,39 @@ describe("PronosticService", () => {
       });
 
       expect(result.id).toBe("pronostic-123");
+      expect(result.statut).toBe("SUBMITTED");
+    });
+
+    it("should create a pronostic successfully with LES_DEUX mode", async () => {
+      prisma.utilisateur.findUnique.mockResolvedValueOnce({
+        id: "user-123",
+      });
+      prisma.match.findUnique.mockResolvedValueOnce({
+        id: "match-123",
+        statut: "SCHEDULED",
+        etape: {
+          tournoi: { id: "tournoi-123", modePronostic: "LES_DEUX" },
+        },
+      });
+      prisma.pronostic.findUnique.mockResolvedValueOnce(null);
+      prisma.pronostic.create.mockResolvedValueOnce({
+        id: "pronostic-456",
+        utilisateurId: "user-123",
+        matchId: "match-123",
+        statut: "SUBMITTED",
+        pointsObtenus: 0,
+        soumisAt: new Date(),
+        evalueAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const result = await service.createPronostic({
+        utilisateurId: "user-123",
+        matchId: "match-123",
+      });
+
+      expect(result.id).toBe("pronostic-456");
       expect(result.statut).toBe("SUBMITTED");
     });
   });
