@@ -96,7 +96,7 @@ fast-check génère des tournois de 2 à 128 participants, avec des résultats t
 
 ## Limites connues
 
-- **Exempt en base.** Le modèle de données v1 n'a pas de place pour l'exempt d'une ronde. L'API (#21) peut le ranger dans `Etape.config` avec les rondes générées, ou créer un `Match` terminé avec un seul participant : à décider avec #21.
+- **Exempt en base.** Tranché avec #29 : l'exempt d'une ronde est un `Match` terminé à **un seul participant** (voir [Lancer une étape](../api/lancement.md)). Pour redonner les rondes au moteur, un match à un seul participant est un exempt.
 - **Pas d'équilibrage des côtés.** Le slot 0 revient au mieux classé, sans alterner domicile et extérieur (ou les couleurs) d'une ronde à l'autre.
 - **Pas de format « qualifié ou éliminé ».** Les rondes suisses à la Major (qualifié à 3 victoires, éliminé à 3 défaites) ne sont pas couvertes : elles demandent d'arrêter certains participants en cours de route.
 - **Forfait à 0-1**, comme pour les poules.
