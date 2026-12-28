@@ -112,4 +112,4 @@ En plus des cas détaillés (structure à 8, 2 et 5 participants, reset, erreurs
 ## Limites connues
 
 - **Pas de « split » du loser bracket.** Certains tournois renvoient les perdants du winner bracket selon un autre schéma, pour éviter les revanches sur de grands tableaux ; seul le schéma classique (inversion un tour sur deux) est proposé.
-- **Exempts en base**, comme pour l'élimination simple : pas de ligne `Match` (voir [Lancer une étape](../api/lancement.md)). Un perdant du winner bracket qui entrerait dans un exempt du loser bracket est envoyé directement au match suivant.
+- **Exempts en base**, comme pour l'élimination simple : pas de ligne `Match` (voir « Lancer une étape » dans [`docs/api/`](../api/)). Un perdant du winner bracket qui entrerait dans un exempt du loser bracket est envoyé directement au match suivant.
