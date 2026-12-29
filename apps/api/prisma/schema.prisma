@@ -273,6 +273,8 @@ model Match {
   matchsPrecedentsPerdant   Match[]                @relation("PerdantSuivant")
   ordre                     Int
   tour                      Int
+  /// Numéro de la poule (phase de poules), de 1 au nombre de poules. NULL hors phase de poules.
+  groupe                    Int?
   bracket                   BracketCote?
   bestOf                    Int                    @default(1)
   statut                    MatchStatut            @default(SCHEDULED)

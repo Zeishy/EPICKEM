@@ -135,6 +135,7 @@ Une valeur peut concerner la manche entière, une inscription, un joueur ou un j
 | Match            | matchSuivantPerdantId, slotSuivantPerdant     | String?, Int? | Match et slot destinataires du perdant                                           |
 | Match            | ordre                                         | Int           | Position dans l'étape                                                            |
 | Match            | tour                                          | Int           | Tour dans l'arbre                                                                |
+| Match            | groupe                                        | Int?          | Numéro de poule en phase de poules, nul sinon                                    |
 | Match            | bracket                                       | BracketCote?  | `WINNER`, `LOSER`, `GRAND_FINAL`                                                 |
 | Match            | bestOf                                        | Int           | Nombre maximal de manches, défaut 1                                              |
 | Match            | statut                                        | MatchStatut   | `SCHEDULED` (défaut), `LIVE`, `COMPLETED`, `FORFEIT`, `DISQUALIFIED`, `CANCELED` |
