@@ -97,30 +97,33 @@ Une valeur peut concerner la manche entière, une inscription, un joueur ou un j
 
 ### Tournoi et étape
 
-| Entité  | Champ                            | Type              | Description                                                                 |
-| ------- | -------------------------------- | ----------------- | --------------------------------------------------------------------------- |
-| Tournoi | jeuId                            | String            | FK vers Jeu                                                                 |
-| Tournoi | sourceId                         | String?           | FK unique vers Source                                                       |
-| Tournoi | nom                              | String            | Nom                                                                         |
-| Tournoi | slug                             | String            | Unique ; identifiant public                                                 |
-| Tournoi | lieu                             | TournoiLieu       | `EN_LIGNE`, `PRESENTIEL`, `MIXTE`                                           |
-| Tournoi | visibilite                       | TournoiVisibilite | `PUBLIQUE`, `INVITATION`                                                    |
-| Tournoi | description                      | String?           | Présentation                                                                |
-| Tournoi | reglement                        | String?           | Règlement                                                                   |
-| Tournoi | modeParticipant                  | ModeParticipant   | `SOLO`, `EQUIPE`                                                            |
-| Tournoi | tailleEquipeMin, tailleEquipeMax | Int?              | Bornes d'effectif                                                           |
-| Tournoi | modePronostic                    | ModePronostic     | `MATCH`, `ARBRE`, `LES_DEUX`                                                |
-| Tournoi | statut                           | TournoiStatut     | `DRAFT` (défaut), `UPCOMING`, `LIVE`, `COMPLETED`, `ARCHIVED`               |
-| Tournoi | commenceAt, termineAt            | DateTime?         | Début et fin                                                                |
-| Etape   | tournoiId                        | String            | FK vers Tournoi ; unique avec ordre                                         |
-| Etape   | nom                              | String            | Nom                                                                         |
-| Etape   | ordre                            | Int               | Ordre dans le tournoi                                                       |
-| Etape   | type                             | EtapeType         | `QUALIFICATION`, `GROUP_STAGE`, `PLAYOFF`, `GRAND_FINAL`                    |
-| Etape   | format                           | TournoiFormat     | `SINGLE_ELIMINATION`, `DOUBLE_ELIMINATION`, `GROUP_STAGE`, `SWISS`, `FFA`   |
-| Etape   | config                           | Json              | Règles propres à l'étape : BO, barème, départage, seeding et qualifications |
-| Etape   | modePronostic                    | ModePronostic?    | Surcharge du mode du tournoi ; NULL signifie héritage                       |
-| Etape   | statut                           | EtapeStatut       | `UPCOMING` (défaut), `LIVE`, `COMPLETED`                                    |
-| Etape   | commenceAt, termineAt            | DateTime?         | Début et fin                                                                |
+| Entité  | Champ                            | Type              | Description                                                                              |
+| ------- | -------------------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| Tournoi | jeuId                            | String            | FK vers Jeu                                                                              |
+| Tournoi | sourceId                         | String?           | FK unique vers Source                                                                    |
+| Tournoi | nom                              | String            | Nom                                                                                      |
+| Tournoi | slug                             | String            | Unique ; identifiant public                                                              |
+| Tournoi | lieu                             | TournoiLieu       | `EN_LIGNE`, `PRESENTIEL`, `MIXTE`                                                        |
+| Tournoi | visibilite                       | TournoiVisibilite | `PUBLIQUE`, `INVITATION`                                                                 |
+| Tournoi | description                      | String?           | Présentation                                                                             |
+| Tournoi | reglement                        | String?           | Règlement                                                                                |
+| Tournoi | modeParticipant                  | ModeParticipant   | `SOLO`, `EQUIPE`                                                                         |
+| Tournoi | tailleEquipeMin, tailleEquipeMax | Int?              | Bornes d'effectif                                                                        |
+| Tournoi | modePronostic                    | ModePronostic     | `MATCH`, `ARBRE`, `LES_DEUX`                                                             |
+| Tournoi | modeInscription                  | ModeInscription   | `OUVERTE` (défaut), `VALIDATION`, `ADMIN` : qui peut inscrire un participant             |
+| Tournoi | places                           | Int?              | Nombre de places ; NULL pour illimité. Au-delà, les inscriptions vont en liste d'attente |
+| Tournoi | champsInscription                | Json?             | Champs demandés à l'inscription : `[{ cle, libelle, type, obligatoire, options? }]`      |
+| Tournoi | statut                           | TournoiStatut     | `DRAFT` (défaut), `UPCOMING`, `LIVE`, `COMPLETED`, `ARCHIVED`                            |
+| Tournoi | commenceAt, termineAt            | DateTime?         | Début et fin                                                                             |
+| Etape   | tournoiId                        | String            | FK vers Tournoi ; unique avec ordre                                                      |
+| Etape   | nom                              | String            | Nom                                                                                      |
+| Etape   | ordre                            | Int               | Ordre dans le tournoi                                                                    |
+| Etape   | type                             | EtapeType         | `QUALIFICATION`, `GROUP_STAGE`, `PLAYOFF`, `GRAND_FINAL`                                 |
+| Etape   | format                           | TournoiFormat     | `SINGLE_ELIMINATION`, `DOUBLE_ELIMINATION`, `GROUP_STAGE`, `SWISS`, `FFA`                |
+| Etape   | config                           | Json              | Règles propres à l'étape : BO, barème, départage, seeding et qualifications              |
+| Etape   | modePronostic                    | ModePronostic?    | Surcharge du mode du tournoi ; NULL signifie héritage                                    |
+| Etape   | statut                           | EtapeStatut       | `UPCOMING` (défaut), `LIVE`, `COMPLETED`                                                 |
+| Etape   | commenceAt, termineAt            | DateTime?         | Début et fin                                                                             |
 
 ### Match et manche
 
