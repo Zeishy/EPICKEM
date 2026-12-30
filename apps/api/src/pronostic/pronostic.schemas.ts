@@ -1,40 +1,44 @@
 import { z } from "zod";
 
-export const PronosticScoreInputSchema = z.object({
-  manche1: z.number().int().nonnegative(),
-  manche2: z.number().int().nonnegative().optional(),
-  manche3: z.number().int().nonnegative().optional(),
-  manche4: z.number().int().nonnegative().optional(),
-  manche5: z.number().int().nonnegative().optional(),
-});
+/** Le plus long match possible est un BO5 : personne n'y gagne plus de 3 manches. */
+const MANCHES_GAGNEES_MAX = 3;
 
-export const CreatePronosticInputSchema = z.object({
-  utilisateurId: z.string().cuid("ID utilisateur invalide"),
+/** ID du `MatchParticipant` donné gagnant ; `null` : match nul prédit. */
+const GagnantPredictionSchema = z.string().cuid("ID participant invalide").nullable();
+
+/**
+ * Score exact : les manches gagnées par chacun des deux participants, par ID de
+ * `MatchParticipant`. C'est la forme que compare le barème du moteur (`MatchPrediction.games`).
+ * La cohérence avec le BO et le vainqueur dépend du match : voir `verifierPrediction`.
+ */
+const ScorePredictionSchema = z
+  .record(
+    z.string().cuid("ID participant invalide"),
+    z.number().int().nonnegative().max(MANCHES_GAGNEES_MAX),
+  )
+  .refine((score) => Object.keys(score).length === 2, {
+    message: "Donnez les manches gagnées par chacun des deux participants",
+  });
+
+/**
+ * Pas d'`utilisateurId` : l'auteur est celui du jeton. L'objet est strict pour qu'un corps qui en
+ * contient un soit refusé, plutôt qu'ignoré en silence.
+ */
+export const CreatePronosticInputSchema = z.strictObject({
   matchId: z.string().cuid("ID match invalide"),
-  gagnantPredictionId: z.string().cuid().optional().nullable(),
-  scorePredictionId: z.optional(
-    z.object({
-      manche1: z.number().int().nonnegative(),
-      manche2: z.number().int().nonnegative().optional(),
-      manche3: z.number().int().nonnegative().optional(),
-      manche4: z.number().int().nonnegative().optional(),
-      manche5: z.number().int().nonnegative().optional(),
-    }),
-  ),
+  gagnantPredictionId: GagnantPredictionSchema,
+  score: ScorePredictionSchema.optional(),
 });
 
-export const UpdatePronosticInputSchema = z.object({
-  gagnantPredictionId: z.string().cuid().optional().nullable(),
-  scorePredictionId: z.optional(
-    z.object({
-      manche1: z.number().int().nonnegative(),
-      manche2: z.number().int().nonnegative().optional(),
-      manche3: z.number().int().nonnegative().optional(),
-      manche4: z.number().int().nonnegative().optional(),
-      manche5: z.number().int().nonnegative().optional(),
-    }),
-  ),
-});
+/** Un champ absent garde sa valeur ; `score: null` retire le score prédit. */
+export const UpdatePronosticInputSchema = z
+  .strictObject({
+    gagnantPredictionId: GagnantPredictionSchema.optional(),
+    score: ScorePredictionSchema.nullable().optional(),
+  })
+  .refine((input) => input.gagnantPredictionId !== undefined || input.score !== undefined, {
+    message: "Donnez au moins un champ à modifier",
+  });
 
 export const PronosticListQuerySchema = z.object({
   skip: z.coerce.number().int().nonnegative().default(0),
