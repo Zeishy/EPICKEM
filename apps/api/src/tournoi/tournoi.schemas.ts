@@ -3,9 +3,11 @@ import {
   TournoiLieu,
   TournoiVisibilite,
   TournoiStatut,
+  ModeInscription,
   ModeParticipant,
   ModePronostic,
 } from "@prisma/client";
+import { ChampsInscriptionSchema } from "../inscription/champs.js";
 
 // Enum schemas dérivés des enums Prisma : une valeur ajoutée côté schéma de données est
 // acceptée par l'API sans retouche ici, et une valeur retirée casse la compilation.
@@ -16,6 +18,15 @@ const TournoiVisibiliteSchema = z.enum(TournoiVisibilite);
 const ModeParticipantSchema = z.enum(ModeParticipant);
 
 const ModePronosticSchema = z.enum(ModePronostic);
+
+const ModeInscriptionSchema = z.enum(ModeInscription);
+
+// Nombre de places : absent ou `null` pour illimité.
+const PlacesSchema = z
+  .number()
+  .int("Doit être un entier")
+  .min(1, "Un tournoi a au moins 1 place")
+  .max(100000, "Un tournoi ne peut pas dépasser 100 000 places");
 
 // Query params schema for listing
 export const TournoiListQuerySchema = z.object({
@@ -123,6 +134,9 @@ export const CreateTournoiInputSchema = z
     reglement: z.string().max(5000, "Le règlement ne peut pas dépasser 5000 caractères").optional(),
     modeParticipant: ModeParticipantSchema,
     modePronostic: ModePronosticSchema,
+    modeInscription: ModeInscriptionSchema.optional(),
+    places: PlacesSchema.optional().nullable(),
+    champsInscription: ChampsInscriptionSchema.optional().nullable(),
     tailleEquipeMin: z.number().int("Doit être un entier").positive("Doit être positif").optional(),
     tailleEquipeMax: z.number().int("Doit être un entier").positive("Doit être positif").optional(),
     commenceAt: z.coerce.date("Date de début invalide").optional(),
@@ -162,6 +176,9 @@ export const UpdateTournoiInputSchema = z.object({
     .nullable(),
   modeParticipant: ModeParticipantSchema.optional(),
   modePronostic: ModePronosticSchema.optional(),
+  modeInscription: ModeInscriptionSchema.optional(),
+  places: PlacesSchema.optional().nullable(),
+  champsInscription: ChampsInscriptionSchema.optional().nullable(),
   tailleEquipeMin: z
     .number()
     .int("Doit être un entier")

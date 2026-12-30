@@ -91,6 +91,6 @@ Les erreurs détectées :
 
 Quand deux étapes se corrigent l'une l'autre, l'ordre des modifications compte : on abaisse d'abord l'étape aval (moins de poules), puis l'étape amont.
 
-## Ce qui reste à #29
+## Le lancement
 
-La configuration dit comment une étape se joue ; elle ne dit pas qui y joue. L'ordre d'un seeding manuel, la répartition en poules, les exempts d'une ronde suisse et le tirage d'une graine absente sont produits au lancement de l'étape. Le moteur laisse ouverte la question de l'endroit où les ranger ([poules](../technique/moteur-poules.md), [ronde suisse](../technique/moteur-ronde-suisse.md)) : elle se tranche avec #29, qui est le premier à en avoir besoin.
+La configuration dit comment une étape se joue ; elle ne dit pas qui y joue. L'ordre d'un seeding manuel, la répartition en poules, les exempts d'une ronde suisse et le tirage d'une graine absente sont produits au lancement de l'étape : voir [Lancer une étape](lancement.md).

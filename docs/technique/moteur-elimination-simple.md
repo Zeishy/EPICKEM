@@ -38,16 +38,16 @@ flowchart LR
 
 Chaque match correspond à une ligne `Match` du [modèle de données](modele-de-donnees-v1.md).
 
-| Champ du moteur | Rôle                                                                                | Dans le modèle                                       |
-| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `id`            | Identifiant stable : `R2-M1` (tour 2, 1er match), `P3` (petite finale)              | Clé de correspondance, à garder côté API             |
-| `round`         | Tour, de 1 à `rounds` ; la petite finale est au tour de la finale                   | `Match.tour`                                         |
-| `order`         | Position dans l'étape, de 1 au nombre de matchs, dans l'ordre de jeu                | `Match.ordre`                                        |
-| `slots`         | Pour chaque slot : un seed, un exempt, le vainqueur ou le perdant d'un autre match  | `MatchParticipant.slot`, `inscriptionId` nul si vide |
-| `winnerTo`      | Match et slot où part le vainqueur                                                  | `matchSuivantVainqueurId`, `slotSuivantVainqueur`    |
-| `loserTo`       | Pour les demi-finales avec petite finale : match et slot où part le perdant         | `matchSuivantPerdantId`, `slotSuivantPerdant`        |
-| `kind`          | `MATCH`, `FINAL` ou `THIRD_PLACE`                                                   | Déduit (`bracket` vaut `WINNER`)                     |
-| `bye`           | Match avec un exempt : il n'est pas joué, le seul participant est qualifié d'office | Pas de ligne `Match` jouable, ou statut à trancher   |
+| Champ du moteur | Rôle                                                                                | Dans le modèle                                                               |
+| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `id`            | Identifiant stable : `R2-M1` (tour 2, 1er match), `P3` (petite finale)              | Clé de correspondance, à garder côté API                                     |
+| `round`         | Tour, de 1 à `rounds` ; la petite finale est au tour de la finale                   | `Match.tour`                                                                 |
+| `order`         | Position dans l'étape, de 1 au nombre de matchs, dans l'ordre de jeu                | `Match.ordre`                                                                |
+| `slots`         | Pour chaque slot : un seed, un exempt, le vainqueur ou le perdant d'un autre match  | `MatchParticipant.slot`, `inscriptionId` nul si vide                         |
+| `winnerTo`      | Match et slot où part le vainqueur                                                  | `matchSuivantVainqueurId`, `slotSuivantVainqueur`                            |
+| `loserTo`       | Pour les demi-finales avec petite finale : match et slot où part le perdant         | `matchSuivantPerdantId`, `slotSuivantPerdant`                                |
+| `kind`          | `MATCH`, `FINAL` ou `THIRD_PLACE`                                                   | Déduit (`bracket` vaut `WINNER`)                                             |
+| `bye`           | Match avec un exempt : il n'est pas joué, le seul participant est qualifié d'office | Pas de ligne `Match` : voir « Lancer une étape » dans [`docs/api/`](../api/) |
 
 Le tableau compte `size - 1` matchs, plus la petite finale. Les matchs sont rangés par `order` : un match ne dépend que de matchs placés avant lui.
 
@@ -96,6 +96,6 @@ L'erreur porte l'`id` du match fautif. `RESULT_MISMATCH` et `MATCH_NOT_READY` ar
 
 ## Limites connues
 
-- **Statut des exempts en base.** Le moteur ne crée pas de résultat pour un exempt. L'API (#21) choisira entre ne pas créer la ligne `Match` ou la créer avec un statut terminé et un `MatchParticipant` sans inscription.
+- **Statut des exempts en base.** Le moteur ne crée pas de résultat pour un exempt. Tranché avec #29 : un exempt n'a pas de ligne `Match`, son occupant est placé directement dans le match du tour suivant (voir « Lancer une étape » dans [`docs/api/`](../api/)).
 - **Une seule petite finale.** Les places 5 à 8 et au-delà restent partagées ; il n'y a pas de matchs de classement supplémentaires.
 - **Pas de reseeding.** Les tours suivants suivent l'arbre fixé à la génération, sans réordonner les qualifiés selon leur seed.

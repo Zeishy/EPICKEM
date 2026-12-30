@@ -72,7 +72,7 @@ Avec 5 participants, par exemple, les seeds 2 et 3 sont exempts au 1er tour : le
 | `winnerTo`       | Match et slot du vainqueur                                              | `matchSuivantVainqueurId`, `slotSuivantVainqueur`    |
 | `loserTo`        | Pour le winner bracket : match et slot du perdant dans le loser bracket | `matchSuivantPerdantId`, `slotSuivantPerdant`        |
 | `loserPlacement` | Place de l'éliminé, pour un match du loser bracket                      | Sert à `ClassementEtape.rang`                        |
-| `bye`            | Exempt : non joué                                                       | Comme en élimination simple, à trancher avec #21     |
+| `bye`            | Exempt : non joué                                                       | Comme en élimination simple : pas de ligne `Match`   |
 
 Le reset n'est relié à la grande finale par aucun lien `winnerTo` ou `loserTo` : il ne se joue que sous condition, et ses deux participants sont ceux de la grande finale.
 
@@ -112,4 +112,4 @@ En plus des cas détaillés (structure à 8, 2 et 5 participants, reset, erreurs
 ## Limites connues
 
 - **Pas de « split » du loser bracket.** Certains tournois renvoient les perdants du winner bracket selon un autre schéma, pour éviter les revanches sur de grands tableaux ; seul le schéma classique (inversion un tour sur deux) est proposé.
-- **Exempts en base**, comme pour l'élimination simple : à trancher avec #21.
+- **Exempts en base**, comme pour l'élimination simple : pas de ligne `Match` (voir « Lancer une étape » dans [`docs/api/`](../api/)). Un perdant du winner bracket qui entrerait dans un exempt du loser bracket est envoyé directement au match suivant.

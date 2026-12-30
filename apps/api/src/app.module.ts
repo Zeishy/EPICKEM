@@ -8,6 +8,7 @@ import { JwtAuthGuard, RolesGuard } from "./auth/guards/index.js";
 import { DomainEventsModule } from "./common/events/index.js";
 import { TournoiModule } from "./tournoi/index.js";
 import { EtapeModule } from "./etape/index.js";
+import { InscriptionModule } from "./inscription/index.js";
 import { JeuModule } from "./jeu/index.js";
 import { PronosticModule } from "./pronostic/index.js";
 
@@ -35,6 +36,7 @@ import { PronosticModule } from "./pronostic/index.js";
     AuthModule,
     TournoiModule,
     EtapeModule,
+    InscriptionModule,
     JeuModule,
     PronosticModule,
   ],

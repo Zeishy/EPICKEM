@@ -12,9 +12,10 @@ import type {
   TournoiListQuery,
 } from "./tournoi.schemas.js";
 import type { Tournoi } from "@prisma/client";
-import { TournoiStatut, TournoiVisibilite, ModeParticipant } from "@prisma/client";
+import { Prisma, TournoiStatut, TournoiVisibilite, ModeParticipant } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library.js";
 import type { AuthUser } from "../auth/auth.types.js";
+import { promouvoirApresChangementDePlaces } from "../inscription/liste-attente.js";
 
 @Injectable()
 export class TournoiService {
@@ -41,6 +42,10 @@ export class TournoiService {
           reglement: input.reglement ?? null,
           modeParticipant: input.modeParticipant,
           modePronostic: input.modePronostic,
+          // Absent : le défaut de la base (inscriptions ouvertes).
+          ...(input.modeInscription !== undefined && { modeInscription: input.modeInscription }),
+          places: input.places ?? null,
+          ...(input.champsInscription && { champsInscription: input.champsInscription }),
           tailleEquipeMin: input.tailleEquipeMin ?? null,
           tailleEquipeMax: input.tailleEquipeMax ?? null,
           commenceAt: input.commenceAt ?? null,
@@ -131,12 +136,24 @@ export class TournoiService {
           ...(input.reglement !== undefined && { reglement: input.reglement }),
           ...(input.modeParticipant !== undefined && { modeParticipant: input.modeParticipant }),
           ...(input.modePronostic !== undefined && { modePronostic: input.modePronostic }),
+          ...(input.modeInscription !== undefined && { modeInscription: input.modeInscription }),
+          ...(input.places !== undefined && { places: input.places }),
+          ...(input.champsInscription !== undefined && {
+            // `null` efface la colonne : en JSON, il faut `DbNull`, pas un `null` JavaScript.
+            champsInscription: input.champsInscription ?? Prisma.DbNull,
+          }),
           ...(input.tailleEquipeMin !== undefined && { tailleEquipeMin: input.tailleEquipeMin }),
           ...(input.tailleEquipeMax !== undefined && { tailleEquipeMax: input.tailleEquipeMax }),
           ...(input.commenceAt !== undefined && { commenceAt: input.commenceAt }),
           ...(input.termineAt !== undefined && { termineAt: input.termineAt }),
         },
       });
+
+      // Plus de places : ceux de la liste d'attente que la hausse fait entrer sont confirmés.
+      // Une baisse n'évince personne, elle bloque seulement les nouvelles confirmations.
+      if (input.places !== undefined && updated.places !== tournoi.places) {
+        await promouvoirApresChangementDePlaces(this.prisma, id);
+      }
 
       return updated;
     } catch (error) {
