@@ -44,6 +44,15 @@ enum ModeParticipant {
   EQUIPE
 }
 
+/// Qui peut inscrire un participant : tout le monde (OUVERTE), tout le monde avec validation de
+/// l'admin (VALIDATION), ou l'admin seul (ADMIN), pour un tournoi dont les participants viennent
+/// d'une qualification ou d'une invitation.
+enum ModeInscription {
+  OUVERTE
+  VALIDATION
+  ADMIN
+}
+
 enum ModePronostic {
   MATCH
   ARBRE
@@ -191,30 +200,35 @@ model StatistiqueValeur {
 }
 
 model Tournoi {
-  id              String                    @id @default(cuid())
-  jeu             Jeu                       @relation(fields: [jeuId], references: [id], onDelete: Restrict)
-  jeuId           String
-  source          Source?                   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
-  sourceId        String?                   @unique
-  nom             String
-  slug            String                    @unique
-  lieu            TournoiLieu
-  visibilite      TournoiVisibilite
-  description     String?
-  reglement       String?
-  modeParticipant ModeParticipant
-  tailleEquipeMin Int?
-  tailleEquipeMax Int?
-  modePronostic   ModePronostic
-  statut          TournoiStatut             @default(DRAFT)
-  commenceAt      DateTime?                 @db.Timestamptz(3)
-  termineAt       DateTime?                 @db.Timestamptz(3)
-  etapes          Etape[]
-  inscriptions    Inscription[]
-  questions       Question[]
-  classements     ClassementPronostiqueur[]
-  createdAt       DateTime                  @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime                  @updatedAt @db.Timestamptz(3)
+  id                String                    @id @default(cuid())
+  jeu               Jeu                       @relation(fields: [jeuId], references: [id], onDelete: Restrict)
+  jeuId             String
+  source            Source?                   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceId          String?                   @unique
+  nom               String
+  slug              String                    @unique
+  lieu              TournoiLieu
+  visibilite        TournoiVisibilite
+  description       String?
+  reglement         String?
+  modeParticipant   ModeParticipant
+  tailleEquipeMin   Int?
+  tailleEquipeMax   Int?
+  modeInscription   ModeInscription           @default(OUVERTE)
+  /// Nombre de places. NULL : illimité. Au-delà, les inscriptions vont en liste d'attente.
+  places            Int?
+  /// Champs demandés à l'inscription : [{ cle, libelle, type, obligatoire, options? }].
+  champsInscription Json?
+  modePronostic     ModePronostic
+  statut            TournoiStatut             @default(DRAFT)
+  commenceAt        DateTime?                 @db.Timestamptz(3)
+  termineAt         DateTime?                 @db.Timestamptz(3)
+  etapes            Etape[]
+  inscriptions      Inscription[]
+  questions         Question[]
+  classements       ClassementPronostiqueur[]
+  createdAt         DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                  @updatedAt @db.Timestamptz(3)
 
   @@index([jeuId])
   @@map("tournois")
@@ -259,6 +273,8 @@ model Match {
   matchsPrecedentsPerdant   Match[]                @relation("PerdantSuivant")
   ordre                     Int
   tour                      Int
+  /// Numéro de la poule (phase de poules), de 1 au nombre de poules. NULL hors phase de poules.
+  groupe                    Int?
   bracket                   BracketCote?
   bestOf                    Int                    @default(1)
   statut                    MatchStatut            @default(SCHEDULED)

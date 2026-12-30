@@ -87,6 +87,6 @@ Une poule est `completed` quand tous ses matchs ont un résultat. Un match sans 
 
 ## Limites connues
 
-- **Pas de numéro de poule dans `Match`.** Le modèle de données v1 n'a pas de colonne pour la poule. L'API (#21) peut ranger la répartition dans `Etape.config` et le rang dans la poule dans `ClassementEtape.details`, ou ajouter une colonne `Match.poule` : à décider avec #21.
+- **Numéro de poule.** Le modèle de données v1 n'avait pas de colonne pour la poule. Tranché avec #29 : `Match.groupe` (nul hors phase de poules). Le rang dans la poule reste dans `ClassementEtape.details`.
 - **Forfait à 0-1.** Un forfait vaut une manche d'écart dans la différence de manches. Un score de forfait configurable (par exemple 0-2 en BO3) pourra s'ajouter si un tournoi le demande.
 - **Classement entre poules.** Comparer les 3es de chaque poule, ou qualifier les meilleurs de chaque poule pour l'étape suivante, relève des qualifications entre étapes (#28).
