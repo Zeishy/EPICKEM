@@ -1,8 +1,9 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import type { ExecutionContext } from "@nestjs/common";
+import type { CanActivate, ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { AuthGuard } from "@nestjs/passport";
 import { PUBLIC_KEY } from "../decorators/index.js";
+import type { AuthUser } from "../auth.types.js";
 
 /**
  * Exige un jeton JWT valide, sauf sur les routes marquées `@Public()`.
@@ -22,6 +23,19 @@ import { PUBLIC_KEY } from "../decorators/index.js";
 export class JwtAuthGuard extends AuthGuard("jwt") {
   constructor(private readonly reflector: Reflector) {
     super();
+  }
+
+  /**
+   * Nest applique aussi ce guard aux messages WebSocket, où il n'y a ni requête HTTP ni en-tête à
+   * donner à Passport. L'identité y est vérifiée une fois, à la connexion, par la passerelle, qui
+   * la range dans `socket.data.utilisateur`. La règle reste la même : sans `@Public()`, un message
+   * d'un client non authentifié est refusé.
+   */
+  override canActivate(context: ExecutionContext): ReturnType<CanActivate["canActivate"]> {
+    if (context.getType() !== "ws") return super.canActivate(context);
+    if (this.estPublique(context)) return true;
+    const socket = context.switchToWs().getClient<{ data?: { utilisateur?: AuthUser } }>();
+    return socket.data?.utilisateur !== undefined;
   }
 
   /**

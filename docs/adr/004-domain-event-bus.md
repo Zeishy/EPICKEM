@@ -135,7 +135,7 @@ async handleMatchResultRecorded(event: MatchResultRecorded): Promise<void> {
 - **Issue #128** : Création du domain event bus.
 - **Issue #32** : Recalcul en cascade (implémentation des abonnés).
 - **Issue #66** : Audit et recalcul à la demande.
-- **Issue #40** : Diffusion temps réel (un abonné futur).
+- **Issue #40** : Diffusion temps réel, par l'abonné `RealtimeGateway` ([documentation](../api/realtime.md)).
 
 ## Questions ouvertes
 

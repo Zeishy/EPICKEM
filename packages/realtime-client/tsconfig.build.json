@@ -1,13 +1,4 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "removeComments": true
-  },
-  "include": ["**/*.ts", "!**/*.test.ts"],
-  "exclude": ["dist", "node_modules", "**/*.test.ts"]
+  "extends": "./tsconfig.json",
+  "exclude": ["src/**/*.test.ts"]
 }
