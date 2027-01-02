@@ -27,6 +27,7 @@ function getJwtSecret(): string {
   ],
   providers: [AuthService, JwtStrategy],
   controllers: [AuthController],
-  exports: [AuthService],
+  // JwtModule : la passerelle temps réel vérifie les mêmes jetons, avec le même secret.
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

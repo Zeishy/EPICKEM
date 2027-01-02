@@ -100,16 +100,17 @@ Si `pnpm build` échoue avec `spawn UNKNOWN`, Smart App Control bloque `turbo.ex
 
 ## Organisation du dépôt
 
-| Dossier               | Contenu                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| `apps/api`            | API REST et temps réel                                         |
-| `apps/web`            | Application web                                                |
-| `apps/mobile`         | Application Android                                            |
-| `apps/simulator`      | Génération de données fictives, démo et tests de charge        |
-| `packages/engine`     | Moteur de tournois : fonctions pures, sans base de données     |
-| `packages/shared`     | Types et schémas partagés                                      |
-| `packages/connectors` | Connecteurs externes (start.gg…)                               |
-| `docs`                | Site de documentation (Docusaurus) et décisions d'architecture |
+| Dossier                    | Contenu                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `apps/api`                 | API REST et temps réel                                         |
+| `apps/web`                 | Application web                                                |
+| `apps/mobile`              | Application Android                                            |
+| `apps/simulator`           | Génération de données fictives, démo et tests de charge        |
+| `packages/engine`          | Moteur de tournois : fonctions pures, sans base de données     |
+| `packages/shared`          | Types et schémas partagés                                      |
+| `packages/realtime-client` | Client temps réel du web et du mobile                          |
+| `packages/connectors`      | Connecteurs externes (start.gg…)                               |
+| `docs`                     | Site de documentation (Docusaurus) et décisions d'architecture |
 
 Principe central : les résultats des matchs sont la seule source de vérité. L'état des tournois et les points des pronostiqueurs sont recalculés à partir d'eux par le moteur.
 

@@ -10,6 +10,7 @@ import { TournoiModule } from "./tournoi/index.js";
 import { EtapeModule } from "./etape/index.js";
 import { InscriptionModule } from "./inscription/index.js";
 import { JeuModule } from "./jeu/index.js";
+import { RealtimeModule } from "./realtime/index.js";
 import { PronosticModule } from "./pronostic/index.js";
 
 @Module({
@@ -38,6 +39,7 @@ import { PronosticModule } from "./pronostic/index.js";
     EtapeModule,
     InscriptionModule,
     JeuModule,
+    RealtimeModule,
     PronosticModule,
   ],
   providers: [

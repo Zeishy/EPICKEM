@@ -2,6 +2,7 @@ import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
+import { RealtimeIoAdapter } from "./realtime/index.js";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 
 async function bootstrap() {
@@ -14,6 +15,13 @@ async function bootstrap() {
   app.useGlobalFilters(new AllExceptionsFilter());
 
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
+
+  app.useWebSocketAdapter(
+    new RealtimeIoAdapter(app, {
+      redisUrl: process.env.REDIS_URL,
+      origins: (process.env.WEB_ORIGIN ?? "http://localhost:5173").split(",").map((o) => o.trim()),
+    }),
+  );
 
   const port = Number(process.env.PORT ?? 3000);
   const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;

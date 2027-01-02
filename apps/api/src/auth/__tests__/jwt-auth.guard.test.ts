@@ -23,6 +23,7 @@ function contexte(classe: object, methode: (...args: never[]) => unknown): Execu
   return {
     getHandler: () => methode,
     getClass: () => classe as Type,
+    getType: () => "http",
   } as unknown as ExecutionContext;
 }
 
@@ -80,6 +81,20 @@ describe("JwtAuthGuard", () => {
     it("renseigne tout de même l'utilisateur quand un jeton valide est présenté", () => {
       expect(guard.handleRequest(null, utilisateur, null, ouverte())).toEqual(utilisateur);
     });
+  });
+
+  it("juge un message WebSocket sur l'identité posée à la connexion, sans Passport", () => {
+    const message = (methode: (...args: never[]) => unknown, data: object) =>
+      ({
+        ...contexte(RoutesTest, methode),
+        getType: () => "ws",
+        switchToWs: () => ({ getClient: () => ({ data }) }),
+      }) as unknown as ExecutionContext;
+    const { ouverte: publique, protegee: privee } = RoutesTest.prototype;
+
+    expect(guard.canActivate(message(publique, {}))).toBe(true);
+    expect(guard.canActivate(message(privee, {}))).toBe(false);
+    expect(guard.canActivate(message(privee, { utilisateur }))).toBe(true);
   });
 
   it("interroge Passport sur toute route, publique comprise", () => {
