@@ -61,6 +61,16 @@ L'ADR-003 établit que **les résultats sont la source de vérité** et que tout
 - **Audit des écarts** : Une tâche programmée (issue #66) compare les classements en BD avec un recalcul offline et alerte.
 - **Logs structurés** : Chaque abonné logue `eventId`, `matchId`, `tournamentId` pour tracer la causalité.
 
+### 4. Ce que le bus ne porte pas : l'avance de l'étape (mise à jour, #32)
+
+**Constat.** L'ADR-003 exige que l'état de l'étape (arbre, qualifiés) soit recalculé « dans une seule transaction » avec le résultat, sous peine d'un cache « faux ». La décision 2 ci-dessus fait du recalcul un abonné **asynchrone, au plus une fois** : si le processus meurt entre la saisie et le recalcul, l'arbre n'avance pas, sans signal, et le rattrapage prévu (#66) n'existe pas encore. Les deux ne se concilient pas pour l'arbre.
+
+**Décision.** La saisie d'un résultat (#32) fait avancer l'arbre **de façon synchrone, dans sa propre transaction** : le résultat, son historique, le cache du match et la place des participants dans les matchs suivants s'écrivent ensemble, ou pas du tout. L'état est calculé par le moteur (`computeSingleEliminationState`, `computeDoubleEliminationState`), sans logique dupliquée.
+
+L'événement `MatchResultRecorded` part **après** la transaction, et ne porte que ce qui peut attendre : les points des pronostics (#45) et des Pick'em, les classements des spectateurs (#47), l'historique (#64) et le temps réel (#40). Pour ceux-là, les décisions 2 et 3 restent vraies : un abonné qui échoue ne fait pas échouer la saisie, et un écart se rattrape par un recalcul complet.
+
+**Conséquence.** Une saisie est un peu plus longue, puisqu'elle recalcule l'arbre de l'étape (quelques centaines de matchs au plus). En contrepartie, un tournoi dont l'arbre n'a pas avancé après une saisie réussie ne peut plus exister.
+
 ## Implémentation
 
 ### Fichiers créés

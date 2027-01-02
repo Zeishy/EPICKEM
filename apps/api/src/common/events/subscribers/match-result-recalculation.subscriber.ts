@@ -39,14 +39,16 @@ export class MatchResultRecalculationSubscriber {
     );
 
     try {
-      // TODO: À la prochaine étape (issue #32), cette méthode déclenche :
-      // 1. Recalcul de l'arbre (packages/engine) - await appel
-      // 2. Désignation des qualifiés - await appel
-      // 3. Recalcul des points des pronostics - await appel
-      // 4. Recalcul des points des Pick'em - await appel
-      // 5. Recalcul des classements des spectateurs et groupes - await appel
-      // 6. Enregistrement des variations dans l'historique - await appel
-      // 7. Diffusion des changements en temps réel (WebSocket, #40) - await appel
+      // L'arbre de l'étape et son cache (qui joue quel match) ne sont plus recalculés ici : la
+      // saisie des résultats (#32) le fait de façon synchrone, dans sa propre transaction, comme
+      // l'exige l'ADR-003. Voir la mise à jour de l'ADR-004. Cet abonné garde ce qui peut attendre :
+      // TODO: à brancher avec les issues concernées.
+      // 1. Désignation des qualifiés et génération de l'étape suivante (#29, partie B)
+      // 2. Recalcul des points des pronostics (#45) - await appel
+      // 3. Recalcul des points des Pick'em - await appel
+      // 4. Recalcul des classements des spectateurs et groupes (#47) - await appel
+      // 5. Enregistrement des variations dans l'historique (#64) - await appel
+      // 6. Diffusion des changements en temps réel (WebSocket, #40) - await appel
 
       this.logger.log(
         {
