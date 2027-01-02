@@ -11,6 +11,7 @@ import { EtapeModule } from "./etape/index.js";
 import { InscriptionModule } from "./inscription/index.js";
 import { JeuModule } from "./jeu/index.js";
 import { RealtimeModule } from "./realtime/index.js";
+import { PronosticModule } from "./pronostic/index.js";
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { RealtimeModule } from "./realtime/index.js";
     InscriptionModule,
     JeuModule,
     RealtimeModule,
+    PronosticModule,
   ],
   providers: [
     // Toute route est protégée par défaut : une route sans `@Public()` exige un jeton valide,
