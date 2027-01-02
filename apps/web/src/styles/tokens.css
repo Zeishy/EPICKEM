@@ -1,32 +1,166 @@
 /*
- * Design tokens PROVISOIRES, en attendant la charte de #11.
+ * Design tokens EPICKEM Nocturne, issus de la charte graphique (#11, docs/identite).
  *
- * Ce fichier est le seul endroit où les couleurs, polices et rayons sont définis : à l'arrivée
- * de la charte, on remplace les valeurs ici, sans toucher aux composants. Les composants
- * n'utilisent que ces tokens (bg-surface, text-fg, bg-primary…) : la palette par défaut de
- * Tailwind est désactivée pour l'imposer.
+ * Ce fichier est le seul endroit où les couleurs, polices, tailles de texte, espacements et
+ * rayons sont définis. Ses valeurs viennent de docs/identite/jetons/tokens.json, qui fait foi
+ * pour le web et le mobile (theme.ts). Les composants n'utilisent que ces tokens (bg-surface,
+ * text-fg, bg-primary…) : la palette et l'échelle de texte par défaut de Tailwind sont
+ * désactivées pour l'imposer.
  *
- * Contrastes sur --color-surface (blanc), à revérifier avec la charte :
- *   fg 17,7:1 · fg-muted 7,7:1 · primary 7,9:1 · success 5,0:1 · danger 6,5:1 · border 4,8:1
+ * Thème clair par défaut ; thème sombre avec data-theme="dark" sur <html>, ou par
+ * préférence système si aucun data-theme n'est posé.
+ *
+ * Police : Archivo (Google Fonts, OFL), axe de largeur 100–125 %, chargée par
+ * @fontsource-variable/archivo (wdth.css, importé dans main.tsx) sous le nom « Archivo Variable ».
+ *
+ * Contrastes sur surface / surface-muted / surface-raised :
+ *   clair :
+ *     fg 18,44 / 16,90 / 15,45
+ *     fg-muted 7,49 / 6,87 / 6,28
+ *     fg-subtle 5,69 / 5,22 / 4,77
+ *     border 3,86 / 3,54 / 3,24
+ *     primary 10,30 / 9,44 / 8,63
+ *     success 6,39 / 5,86 / 5,36
+ *     danger 7,36 / 6,75 / 6,17
+ *   sombre :
+ *     fg 17,27 / 16,02 / 14,38
+ *     fg-muted 7,94 / 7,37 / 6,61
+ *     fg-subtle 5,60 / 5,19 / 4,66
+ *     border 4,08 / 3,78 / 3,40
+ *     primary 10,58 / 9,81 / 8,81
+ *     success 10,83 / 10,04 / 9,02
+ *     danger 8,37 / 7,77 / 6,97
+ *   Texte ≥ 4,5:1 et contours de contrôle (border) ≥ 3:1 sur les trois fonds (WCAG 1.4.3, 1.4.11).
  */
 @theme {
   --color-*: initial;
 
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f4f5;
-  --color-fg: #18181b;
-  --color-fg-muted: #52525b;
-  --color-border: #71717a;
-
-  --color-primary: #4338ca;
-  --color-primary-hover: #3730a3;
+  --color-surface-muted: #f4f5f7;
+  --color-surface-raised: #e9ebef;
+  --color-fg: #121418;
+  --color-fg-muted: #50555e;
+  --color-fg-subtle: #62676f;
+  --color-border: #7d828b;
+  --color-hairline: #e3e5e9;
+  --color-primary: #1b3f7a;
+  --color-primary-hover: #15325f;
   --color-on-primary: #ffffff;
-  --color-focus: #4338ca;
+  --color-focus: #1b3f7a;
+  --color-success: #2f6b3a;
+  --color-danger: #a3261e;
 
-  --color-success: #15803d;
-  --color-danger: #b91c1c;
+  --font-sans:
+    "Archivo Variable", Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /*
+   * Échelle typographique (classes text-score, text-title, text-body…). --text-*: initial retire
+   * l'échelle par défaut de Tailwind (text-sm, text-lg…), comme --color-*: initial pour la palette.
+   * Les styles d'affichage
+   * (score, screen-title, title) s'utilisent avec font-stretch: 115 %, que Tailwind ne porte pas
+   * dans --text-* : ajouter la classe [font-stretch:115%] ou une règle dédiée.
+   */
+  --text-*: initial;
+  --text-score: 150px;
+  --text-score--line-height: 0.9;
+  --text-score--font-weight: 700;
+  --text-score--letter-spacing: -0.02em;
+  --text-screen-title: 88px;
+  --text-screen-title--line-height: 1;
+  --text-screen-title--font-weight: 700;
+  --text-screen-title--letter-spacing: -0.02em;
+  --text-title: 34px;
+  --text-title--line-height: 1.05;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.02em;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 1.3;
+  --text-subtitle--font-weight: 700;
+  --text-subtitle--letter-spacing: -0.01em;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 16px;
+  --text-body-strong--line-height: 24px;
+  --text-body-strong--font-weight: 600;
+  --text-small: 14px;
+  --text-small--line-height: 21px;
+  --text-small--font-weight: 400;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+  --text-caption--font-weight: 400;
+  --text-button: 15px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 700;
 
-  --radius-control: 0.375rem;
+  /*
+   * Espacement : base de 4 px (0.25rem, comme Tailwind, pour suivre la taille de police
+   * réglée dans le navigateur). Correspondance avec tokens.json :
+   *   space-1 = 4px = p-1
+   *   space-2 = 8px = p-2
+   *   space-3 = 12px = p-3
+   *   space-4 = 16px = p-4
+   *   space-5 = 24px = p-6
+   *   space-6 = 40px = p-10
+   *   space-7 = 56px = p-14.
+   */
+  --spacing: 0.25rem;
+
+  --radius-control: 10px;
+  --radius-choice: 12px;
+  --radius-panel: 16px;
+  --radius-chip: 6px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  /*
+   * La palette sombre apparaît deux fois : choix explicite (data-theme="dark") et préférence
+   * système. Les deux blocs doivent rester identiques : modifier l'un, c'est modifier l'autre
+   * (ou régénérer ce fichier depuis tokens.json). tokens.test.ts échoue s'ils divergent.
+   *
+   * color-scheme suit le thème : sans lui, le navigateur garde en sombre ses éléments clairs
+   * (ascenseur, caret, sélection, contrôles natifs, autofill).
+   */
+  :root {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-surface: #0e0f11;
+    --color-surface-muted: #16181b;
+    --color-surface-raised: #1f2226;
+    --color-fg: #f2f3f5;
+    --color-fg-muted: #a3a7ae;
+    --color-fg-subtle: #868b93;
+    --color-border: #6f747c;
+    --color-hairline: #2a2d32;
+    --color-primary: #8ec5ff;
+    --color-primary-hover: #b3d8ff;
+    --color-on-primary: #0e0f11;
+    --color-focus: #8ec5ff;
+    --color-success: #86d494;
+    --color-danger: #ff8a7a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-surface: #0e0f11;
+      --color-surface-muted: #16181b;
+      --color-surface-raised: #1f2226;
+      --color-fg: #f2f3f5;
+      --color-fg-muted: #a3a7ae;
+      --color-fg-subtle: #868b93;
+      --color-border: #6f747c;
+      --color-hairline: #2a2d32;
+      --color-primary: #8ec5ff;
+      --color-primary-hover: #b3d8ff;
+      --color-on-primary: #0e0f11;
+      --color-focus: #8ec5ff;
+      --color-success: #86d494;
+      --color-danger: #ff8a7a;
+    }
+  }
 }

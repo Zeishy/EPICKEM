@@ -5,6 +5,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { createQueryClient } from "./app/queryClient.ts";
 import { routes } from "./app/routes.tsx";
+import "@fontsource-variable/archivo/wdth.css";
 import "./styles/index.css";
 
 const container = document.getElementById("root");

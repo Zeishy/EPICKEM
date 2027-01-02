@@ -22,10 +22,10 @@ Les pastilles orange numérotées indiquent l'ordre de tabulation et le comporte
 
 ## Design tokens
 
-| Fichier                             | Pour                                         |
-| ----------------------------------- | -------------------------------------------- |
-| [tokens.css](./jetons/tokens.css)   | Web (Tailwind v4, bloc `@theme`)             |
-| [theme.ts](./jetons/theme.ts)       | Mobile (Expo / React Native)                 |
-| [tokens.json](./jetons/tokens.json) | Référence : valeurs et usage de chaque token |
+| Fichier                                            | Pour                                             |
+| -------------------------------------------------- | ------------------------------------------------ |
+| [tokens.css](../../apps/web/src/styles/tokens.css) | Web (Tailwind v4, bloc `@theme`), dans l'app web |
+| [theme.ts](./jetons/theme.ts)                      | Mobile (Expo / React Native)                     |
+| [tokens.json](./jetons/tokens.json)                | Référence : valeurs et usage de chaque token     |
 
-Les deux thèmes, clair et sombre, partagent les mêmes noms de tokens.
+Les deux thèmes, clair et sombre, partagent les mêmes noms de tokens. Les valeurs de `tokens.json` font foi. Le fichier `tokens.css` n'existe plus que dans l'app web : modifier un token, c'est modifier `tokens.json` et l'app dans la même PR.
